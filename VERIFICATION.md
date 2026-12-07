@@ -2,6 +2,27 @@
 
 ## Current candidate: version 1.0.6
 
+### Re-check on Zen 1.25.1b (2026-12-07)
+
+Disposable Zen `1.25.1b` (Firefox 161.0.1) on Linux, drawn on a private Xvfb
+screen, pinned Sine fixture, 40 staged local tabs (3 pinned), no code change.
+
+- Proven there: the + button stays above the ordinary list while it scrolls;
+  a 15-tab open pinned folder scrolls in its own area and leaves the button plus
+  two ordinary tabs visible; selecting a scrolled-off tab scrolls it into view;
+  collapsed sidebar (button centred), sidebar on the right (open and collapsed),
+  compact mode, dark mode; switching **Keep the New Tab button visible** off and
+  on live restores Zen's own button; loading the script twice leaves one style
+  element and one shared owner; after a restart with an open tall folder the
+  button sat directly above the ordinary list. Also staged together with Better Zen Folders, Zen Icons, Glance
+  Bubbles and Glance Controls from Zen-Mods: same layout.
+- Not re-proven: drag edge-scrolling (real tab drags do not start on Xvfb; unit
+  tests still cover it), Windows window geometry, very short windows with many
+  Essentials, the owner's everyday profile.
+- Observed: the sticky button's hover highlight is 5px wider on each side and
+  less rounded (8px) than Zen's own in-list button and the tabs (14px). Reported
+  to the owner as a question, not changed.
+
 ### Drag edge-scrolling for the ordinary list (2026-11-13)
 
 Disposable headless Zen `1.24.1b` (Gecko `159.0.1`) with the pinned Sine

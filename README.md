@@ -16,6 +16,11 @@ theirs. This fork adds the "stay in view" feature. See [Credits](#credits).
 
 ## What it does
 
+A little background first. Zen shows your tabs in a sidebar. At the top are
+**pinned tabs** (tabs you keep) and **folders** (groups of pinned tabs); below
+them, after a thin line, come your **ordinary tabs**. The **+** button that opens
+a new tab sits between the two.
+
 Normally, Zen's New Tab button scrolls away with your tabs. With this mod:
 
 - The **+** button stays in place, just above your ordinary tabs. Only the
@@ -62,11 +67,16 @@ You need Zen Browser with vertical tabs (Zen's normal layout) and
 2. **Allow Sine to run this mod's JavaScript** with Sine's setting **Enable
    installing JS from unofficial sources**. This mod is not in Sine's store, so
    Sine runs its small script only with this setting on.
-3. **Install the mod** in Sine from this link:
+3. **Install the mod** in Sine from this link, then restart Zen:
 
    ```text
    https://github.com/YiftahCooper/zen-even-better-new-tab-button
    ```
+
+The mod's settings open from the gear on its card in Sine Mods. In Zen 1.25, the
+**Mods** button in Zen's new settings window shows an empty page (a known Sine
+problem); choose **More settings**, then **Sine Mods** in the list on the left,
+or type `about:preferences#sineMods` in the address bar.
 
 For general help with installing mods, see
 [Zen-Mods: Installation](https://github.com/YiftahCooper/Zen-Mods#installation).
@@ -121,7 +131,10 @@ The button always shrinks slightly when clicked. That part has no setting.
   400 pixels tall), the + button can be cut off. This is not fixed yet.
 - **Zen updates can break it.** Zen has no official way for mods to change its
   sidebar, so a future Zen update may break this mod. It was last checked on
-  Zen 1.24.1b.
+  Zen 1.25.1b (December 2026), on its own and together with Better Zen Folders,
+  Zen Icons and the Glance mods from
+  [Zen-Mods](https://github.com/YiftahCooper/Zen-Mods): sidebar on the left and
+  right, open and collapsed, light and dark, compact mode, and after a restart.
 
 ## Credits
 
@@ -138,31 +151,6 @@ helper.
 
 ## For developers
 
-- Version history: [CHANGELOG.md](CHANGELOG.md).
-- Test evidence and limits for each version: [VERIFICATION.md](VERIFICATION.md).
-- Design notes: [docs/superpowers](docs/superpowers).
-
-The CSS and first seven preferences before the isolated extension are preserved
-byte-for-byte from upstream commit
-`f1a23de04c7a63d14647b9626756ad58184bff19`.
-
-The small JavaScript module supplies a Gecko shadow-slot sizing rule and
-keyboard/drag-edge scrolling support. Its behavior is enabled only for vertical
-tabs with sticky mode and top placement enabled. It does not write preferences,
-create or move tabs, replace native tab methods, or make network requests. Sine
-unloading removes its style and releases its input listeners. CSS alone is not
-the complete tall-folder repair; if the module cannot load, disable sticky mode.
-
-Tests:
-
-```powershell
-python -m unittest discover -s tests -v
-node --test tests/runtime.test.mjs
-```
-
-The tests bind the preserved upstream CSS and preferences, validate the mod
-metadata and sticky preference, and constrain the extension to the selected Zen
-controls. The Node tests execute the shipped runtime against browser API
-fixtures to check preference gates, selection reveal, drag scrolling and unload
-ownership. They do not simulate Gecko layout. Both suites complement rather
-than replace live Zen and Sine testing.
+Version history is in [CHANGELOG.md](CHANGELOG.md), test evidence in
+[VERIFICATION.md](VERIFICATION.md), and how the mod works and how to test it in
+[DEVELOPMENT.md](DEVELOPMENT.md).

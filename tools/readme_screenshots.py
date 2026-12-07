@@ -9,15 +9,17 @@ Needs Python with numpy and Pillow (Pillow encodes the GIF). For example:
 
     cd <this repo>/.backup-scratch && uv venv venv && VIRTUAL_ENV=$PWD/venv uv pip install pillow numpy
 
-Run (WSL):
+Run (WSL), with the Zen-Mods test tools of December 2026 or later (they find the
+Linux Zen build and Xvfb in Zen-Mods' .backup-scratch/, and Windows' Segoe UI font
+if it was copied there):
 
     ZENSHOT_TOOLS=<Zen-Mods>/development/tools \
-    ZENPROBE_ZEN=<Linux zen binary> ZENSHOT_XVFB=<unpacked Xvfb root> \
         .backup-scratch/venv/bin/python tools/readme_screenshots.py [shot ...] [--full]
 
 With no shot names it captures all of them, in order. --full also saves each
 uncropped screen to .backup-scratch/shots/ for checking crops. ZENSHOT_DISPLAY picks
-the private screen (default 127.0.0.1:96).
+the private screen (default 127.0.0.1:95). Pictures are drawn at double resolution
+(scale 2), so crops are given in CSS pixels and saved twice as large.
 
 The press in the GIF uses a WebDriver mouse, which sets the real :hover and
 :active states. The pointer leaves the button before the release, so no tab opens.
@@ -354,8 +356,8 @@ def main():
     base = f'http://127.0.0.1:{srv.server_address[1]}'
     OUT.mkdir(exist_ok=True)
     SCRATCH.mkdir(parents=True, exist_ok=True)
-    display = os.environ.get('ZENSHOT_DISPLAY', '127.0.0.1:96')
-    with Screen(display=display) as s, s.zen('ntb-shots', mods=[REPO], prefs=PREFS) as z:
+    display = os.environ.get('ZENSHOT_DISPLAY', '127.0.0.1:95')
+    with Screen(size=(1280, 800), scale=2, display=display) as s, s.zen('ntb-shots', mods=[REPO], prefs=PREFS) as z:
         z.ready()
         ZEN.append(z)
         time.sleep(2)
