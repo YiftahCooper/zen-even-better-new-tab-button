@@ -4,6 +4,19 @@ Newest first. Test details for each version are in
 [VERIFICATION.md](VERIFICATION.md). The notes for 1.0.4 to 1.0.6 were moved here
 unchanged from the README in December 2026.
 
+## 1.0.7 (2026-12-07)
+
+- New setting **Use Zen's Narrower, Rounder Highlight on the New Tab Button**
+  (off by default). Off keeps the wide, squarer highlight. On lines the
+  highlight up with the tab highlights below it and rounds it like Zen's own
+  button. **Customise How Round the New Tab Button Is** still wins when it is on.
+- Setting labels in Title Case. Their meaning and stored settings are unchanged.
+- This fork's own changes are now under the Mozilla Public License 2.0 (see
+  [LICENSE](LICENSE)); the original author's code is not covered by it (see the
+  README's Credits).
+- `theme.json` now names the original author, the settings file, the update
+  time, `createdAt` and `fork`, which Sine's store reads.
+
 ## 1.0.6 (2026-11-13)
 
 Version `1.0.6` makes dragging tabs upward scroll the ordinary tab list. Holding

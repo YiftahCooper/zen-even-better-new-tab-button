@@ -2,20 +2,20 @@
   {
     "type": "checkbox",
     "property": "btrnewtab.plusanim",
-    "label": "Animate the plus icon on click",
+    "label": "Animate the Plus Icon on Click",
     "defaultValue": true
   },
   {
     "type": "checkbox",
     "property": "btrnewtab.enable-border-radius",
-    "label": "Enable custom roundness for the New Tab button",
+    "label": "Enable Custom Roundness for the New Tab Button",
     "defaultValue": false
   },
   {
     "type": "string",
     "property": "btrnewtab.border-radius",
     "defaultValue": "8px",
-    "label": "Customise how round the new tab button is (default 8px)",
+    "label": "Customise How Round the New Tab Button Is (Default 8px)",
     "conditions": [
       {
         "if": {
@@ -28,14 +28,14 @@
   {
     "type": "checkbox",
     "property": "btrtabs.enable-border-radius",
-    "label": "Enable custom roundness for tabs",
+    "label": "Enable Custom Roundness for Tabs",
     "defaultValue": false
   },
    {
     "type": "string",
     "property": "btrtabs.border-radius",
     "defaultValue": "8px",
-    "label": "Customise how round tabs are (default 8px)",
+    "label": "Customise How Round Tabs Are (Default 8px)",
     "conditions": [
       {
         "if": {
@@ -48,14 +48,14 @@
   {
     "type": "checkbox",
     "property": "btrfolders.enable-border-radius",
-    "label": "Enable custom roundness for folders",
+    "label": "Enable Custom Roundness for Folders",
     "defaultValue": false
   },
    {
     "type": "string",
     "property": "btrfolders.border-radius",
     "defaultValue": "8px",
-    "label": "Customise how round folders are (default 8px)",
+    "label": "Customise How Round Folders Are (Default 8px)",
     "conditions": [
       {
         "if": {
@@ -68,7 +68,21 @@
   {
     "type": "checkbox",
     "property": "btrnewtab.sticky",
-    "label": "Keep the New Tab button visible while tabs scroll",
+    "label": "Keep the New Tab Button Visible While Tabs Scroll",
     "defaultValue": true
+  },
+  {
+    "type": "checkbox",
+    "property": "btrnewtab.zen-hover",
+    "label": "Use Zen's Narrower, Rounder Highlight on the New Tab Button",
+    "defaultValue": false,
+    "conditions": [
+      {
+        "if": {
+          "property": "btrnewtab.sticky",
+          "value": true
+        }
+      }
+    ]
   }
 ]

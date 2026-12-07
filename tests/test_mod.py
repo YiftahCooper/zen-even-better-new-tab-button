@@ -83,12 +83,36 @@ UPSTREAM_PREFERENCES = [
     },
 ]
 
+# The owner's rule (December 2026): every setting label is in Title Case. Only the
+# labels differ from upstream; property names, types, defaults and conditions don't.
+TITLE_CASE_LABELS = [
+    "Animate the Plus Icon on Click",
+    "Enable Custom Roundness for the New Tab Button",
+    "Customise How Round the New Tab Button Is (Default 8px)",
+    "Enable Custom Roundness for Tabs",
+    "Customise How Round Tabs Are (Default 8px)",
+    "Enable Custom Roundness for Folders",
+    "Customise How Round Folders Are (Default 8px)",
+]
+
 STICKY_PREFERENCE = {
     "type": "checkbox",
     "property": "btrnewtab.sticky",
-    "label": "Keep the New Tab button visible while tabs scroll",
+    "label": "Keep the New Tab Button Visible While Tabs Scroll",
     "defaultValue": True,
 }
+
+ZEN_HOVER_PREFERENCE = {
+    "type": "checkbox",
+    "property": "btrnewtab.zen-hover",
+    "label": "Use Zen's Narrower, Rounder Highlight on the New Tab Button",
+    "defaultValue": False,
+    "conditions": [{"if": {"property": "btrnewtab.sticky", "value": True}}],
+}
+
+
+def without_label(preference):
+    return {key: value for key, value in preference.items() if key != "label"}
 
 
 def read_json(path: Path):
@@ -111,8 +135,25 @@ class UpstreamPreservationTests(unittest.TestCase):
     def test_upstream_preferences_are_preserved_and_sticky_is_appended(self):
         preferences = read_json(PREFERENCES_PATH)
 
-        self.assertEqual(preferences[:7], UPSTREAM_PREFERENCES)
-        self.assertEqual(preferences[7:], [STICKY_PREFERENCE])
+        self.assertEqual(
+            [without_label(p) for p in preferences[:7]],
+            [without_label(p) for p in UPSTREAM_PREFERENCES],
+        )
+        self.assertEqual([p["label"] for p in preferences[:7]], TITLE_CASE_LABELS)
+        for upstream, ours in zip(UPSTREAM_PREFERENCES, TITLE_CASE_LABELS):
+            self.assertEqual(upstream["label"].lower(), ours.lower())
+        self.assertEqual(preferences[7:], [STICKY_PREFERENCE, ZEN_HOVER_PREFERENCE])
+
+    def test_zen_hover_option_is_off_by_default_and_overridable(self):
+        css = CSS_PATH.read_text(encoding="utf-8")
+        _upstream, _sep, extension = css.partition(EXTENSION_DELIMITER)
+        zen_hover = extension.index('@media (-moz-pref("btrnewtab.zen-hover"))')
+        custom = extension.index('@media (-moz-pref("btrnewtab.enable-border-radius"))')
+        self.assertLess(zen_hover, custom, "custom roundness must still win over the Zen-style highlight")
+        block = extension[zen_hover:custom]
+        self.assertIn("border-radius: var(--border-radius-medium, 14px) !important", block)
+        self.assertIn('[zen-sidebar-expanded="true"]', block)
+        self.assertIn("margin-inline: calc(var(--zen-toolbox-padding, 5px) + 4px) !important", block)
 
 
 class ExternalButtonCssContractTests(unittest.TestCase):
@@ -465,7 +506,7 @@ class MetadataContractTests(unittest.TestCase):
         self.assertEqual(theme["id"], "7f126d94-71d0-4c21-9de6-64f933edf185")
         self.assertNotEqual(theme["id"], "bada16c1-3b14-483b")
         self.assertEqual(theme["name"], "Even Better New Tab Button")
-        self.assertEqual(theme["version"], "1.0.6")
+        self.assertEqual(theme["version"], "1.0.7")
         self.assertEqual(
             theme["homepage"],
             "https://github.com/YiftahCooper/zen-even-better-new-tab-button",

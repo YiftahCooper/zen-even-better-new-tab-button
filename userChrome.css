@@ -181,6 +181,18 @@ zen-folder .tab-group-label {
         transform: scale(0.95) !important;
     }
 
+    /* Optional: the narrower, rounder highlight of Zen's own button, lined up with
+       the tab highlights below it. Custom roundness (next rule) still wins. */
+    @media (-moz-pref("btrnewtab.zen-hover")) {
+        #vertical-tabs-newtab-button.toolbarbutton-1 {
+            border-radius: var(--border-radius-medium, 14px) !important;
+        }
+
+        :root[zen-sidebar-expanded="true"] #vertical-tabs-newtab-button.toolbarbutton-1 {
+            margin-inline: calc(var(--zen-toolbox-padding, 5px) + 4px) !important;
+        }
+    }
+
     @media (-moz-pref("btrnewtab.enable-border-radius")) {
         #vertical-tabs-newtab-button.toolbarbutton-1 {
             border-radius: var(--btrnewtab-border-radius) !important;

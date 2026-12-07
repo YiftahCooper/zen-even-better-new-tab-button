@@ -1,6 +1,29 @@
 # Verification record
 
-## Current candidate: version 1.0.6
+## Current candidate: version 1.0.7
+
+### Zen-style highlight setting (2026-12-07)
+
+Disposable Zen `1.25.1b` on Linux (Xvfb, pinned Sine fixture), light and dark,
+sidebar 280 px, 8 staged local tabs (2 pinned).
+
+- Measured: stock Zen without the mod puts its in-list New Tab button at
+  x 7-273 with 14 px corners, the same as its tab highlights. With this mod and
+  the new setting off, the sticky button is x 4-276 with 8 px corners (unchanged
+  from 1.0.6); the tab highlights are x 9-271 (the original mod's 4 px tab
+  margin). With the setting on, the button is x 9-271 with 14 px corners, lined
+  up with the tab highlights. Switching the setting applies at once.
+- Collapsed sidebar: the button stays centred (48 px wide) with the setting on.
+- Custom New Tab roundness still wins: with the setting on and a 4px custom
+  roundness, the button had 4px corners; switching custom roundness off gave
+  14px. (Before 1.0.7 `theme.json` did not name `preferences.json`, so a staged
+  test profile never got Sine's `--btrnewtab-border-radius` variable; Sine's real
+  installer finds the file by name.)
+- Sine's settings dialog hides the new checkbox while **Keep the New Tab Button
+  Visible While Tabs Scroll** is off, and shows it again when it is on.
+- Settings labels in Title Case; `python -m unittest` and the Node runtime tests pass.
+
+## Previous: version 1.0.6
 
 ### Re-check on Zen 1.25.1b (2026-12-07)
 
