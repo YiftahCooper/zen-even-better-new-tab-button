@@ -23,6 +23,20 @@ sidebar 280 px, 8 staged local tabs (2 pinned).
   Visible While Tabs Scroll** is off, and shows it again when it is on.
 - Settings labels in Title Case; `python -m unittest` and the Node runtime tests pass.
 
+### Review fixes (2026-12-07)
+
+Disposable Zen `1.25.1b` on Linux, Sine fixture, sticky button on, sidebar expanded.
+
+- Custom New Tab roundness with the Zen-style highlight on and off: `8px`, `4px`,
+  `12px 4px` and `50%` were used as typed. An empty box, spaces, `abc` and a unitless
+  `4` gave 8px corners. The old declaration with the same empty value gave 0px.
+  Custom roundness off gave 14px (Zen-style on) and 8px (off).
+- `tools/readme_screenshots.py hover-highlight` rebuilt `assets/hover-highlight.png`:
+  off, the button spans x 4-276 with 8px corners; on, x 9-271 with 14px corners, the
+  same as the tab highlight below it.
+- Licence scope: `NOTICE`, a note after the stylesheet's extension line, and an MPL
+  header in `newtab-layout.uc.mjs`. Unit tests check the note and the 8px fallback.
+
 ## Previous: version 1.0.6
 
 ### Re-check on Zen 1.25.1b (2026-12-07)

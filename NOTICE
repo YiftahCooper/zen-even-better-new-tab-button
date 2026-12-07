@@ -1,0 +1,25 @@
+Licence scope of Even Better New Tab Button
+
+This is a fork of Better New Tab button by themaster5209
+(https://github.com/themaster5209/zen-better-new-tab-button), which was published
+without a licence. The Mozilla Public License 2.0 in LICENSE covers only this
+fork's own work. It does not cover the original author's work, which still
+belongs to themaster5209.
+
+Not covered by LICENSE (themaster5209's original work):
+- userChrome.css: everything before the line
+  /* === Even Better New Tab Button: sticky extension === */
+- preferences.json: the first seven settings (btrnewtab.plusanim to
+  btrfolders.border-radius); only their Title Case labels were changed here
+- the parts of theme.json and README.md taken from the original
+
+Covered by LICENSE (MPL-2.0, this fork's work):
+- userChrome.css: from that line to the end of the file
+- preferences.json: the settings after the first seven
+- newtab-layout.uc.mjs
+- assets/, docs/, tests/ and tools/
+- CHANGELOG.md, DEVELOPMENT.md, VERIFICATION.md and NOTICE
+- this fork's additions to theme.json and README.md
+
+Mixed files (userChrome.css, preferences.json, theme.json, README.md) carry no
+licence header of their own, because part of each is not covered.

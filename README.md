@@ -108,7 +108,7 @@ boxes show. Those three start switched off.*
 | Setting | Starts as | What it does |
 | --- | --- | --- |
 | **Animate the Plus Icon on Click** | On | The + turns a quarter turn while you hold the button down. |
-| **Enable Custom Roundness for the New Tab Button** | Off | Turn on to choose how round the + button is. A box appears: **Customise How Round the New Tab Button Is (Default 8px)**. Type a size such as `8px` or `12px`. |
+| **Enable Custom Roundness for the New Tab Button** | Off | Turn on to choose how round the + button is. A box appears: **Customise How Round the New Tab Button Is (Default 8px)**. Type a size such as `8px` or `12px`. While the button is kept visible (below), an empty or invalid size uses 8px. |
 | **Enable Custom Roundness for Tabs** | Off | The same, for tabs: **Customise How Round Tabs Are (Default 8px)**. Essentials are not changed. |
 | **Enable Custom Roundness for Folders** | Off | The same, for folders: **Customise How Round Folders Are (Default 8px)**. It also moves the folder icon and name slightly inwards. |
 | **Keep the New Tab Button Visible While Tabs Scroll** | On | This fork's main feature. Turn it off to let the button scroll away with the tabs, as in the original mod. |
@@ -166,6 +166,7 @@ below does not cover it. This fork's own changes (the sticky extension of the
 stylesheet, the JavaScript helper, the added settings, the tests and the
 documentation) are under the [Mozilla Public License 2.0](LICENSE), the licence
 of the other mods in [Zen-Mods](https://github.com/YiftahCooper/Zen-Mods).
+[NOTICE](NOTICE) lists which file, and which part of a file, each applies to.
 
 ## For developers
 

@@ -283,6 +283,35 @@ def roundness(s, js, full):
     side_by_side(a, b, OUT / 'roundness.png')
 
 
+HOVER = '''const b = T.button(), tab = T.tabs[3].querySelector('.tab-background');
+  const rb = b.getBoundingClientRect(), rt = tab.getBoundingClientRect();
+  return {button: [rb.left, rb.right, getComputedStyle(b).borderRadius], tab: [rt.left, rt.right, getComputedStyle(tab).borderRadius]};'''
+
+
+def hover_highlight(s, js, full):
+    """The same rows twice with the pointer on the + button: Zen-style highlight off
+    (the default), then on."""
+    js('gBrowser.selectedTab = T.tabs[3]; await sleep(300); T.pinned().scrollTop = 0; T.normal().scrollTop = 0; await sleep(500); return 1;')
+    r = js('''const pinned = [...T.pinned().querySelectorAll('tab')].filter(t => t.checkVisibility());
+              const top = pinned[pinned.length - 1].getBoundingClientRect().top;
+              const b = T.button().getBoundingClientRect(), d = T.tabs[3].getBoundingClientRect();
+              return {top, bottom: d.bottom, button: [b.left + b.width / 2, b.top + b.height / 2]};''')
+    crop = (0, r['top'] - 6, 280, r['bottom'] - r['top'] + 14)
+    pointer([{'type': 'pointerMove', 'x': int(r['button'][0]), 'y': int(r['button'][1]), 'duration': 0}])
+    js('await sleep(600); return 1;')
+    a, b = SCRATCH / 'hover-off.png', SCRATCH / 'hover-on.png'
+    print('zen-hover off', js(HOVER), flush=True)
+    s.grab(a, crop=crop)
+    js("Services.prefs.setBoolPref('btrnewtab.zen-hover', true); await sleep(800); return 1;")
+    print('zen-hover on', js(HOVER), flush=True)
+    s.grab(b, crop=crop)
+    if full:
+        s.grab(SCRATCH / 'hover-highlight-full.png')
+    pointer([{'type': 'pointerMove', 'x': 700, 'y': 400, 'duration': 0}])
+    js("Services.prefs.clearUserPref('btrnewtab.zen-hover'); await sleep(500); return 1;")
+    side_by_side(a, b, OUT / 'hover-highlight.png')
+
+
 def zen_setting_top(s, js, full):
     r = js('''openPreferences(); let w;
               await until(() => (w = Services.wm.getMostRecentWindow('Zen:Settings')) && w.gZenSettingsWindow && w.document.readyState === 'complete', 15000);
@@ -343,7 +372,8 @@ def side_by_side(a, b, out, gap=24):
 
 
 SHOTS = {'probe': probe, 'sticky-demo': sticky_demo, 'collapsed-sidebar': collapsed_sidebar,
-         'tall-pinned': tall_pinned, 'roundness': roundness, 'zen-setting-top': zen_setting_top,
+         'tall-pinned': tall_pinned, 'roundness': roundness, 'hover-highlight': hover_highlight,
+         'zen-setting-top': zen_setting_top,
          'mod-settings': mod_settings}
 
 

@@ -474,9 +474,26 @@ class ExternalButtonCssContractTests(unittest.TestCase):
         )
         self.assertIsNotNone(radius_media)
         self.assertIn(
-            "border-radius: var(--btrnewtab-border-radius) !important",
+            "--btrnewtab-checked-radius: var(--btrnewtab-border-radius);",
             radius_media.group(1),
         )
+        self.assertIn(
+            "border-radius: var(--btrnewtab-checked-radius) !important",
+            radius_media.group(1),
+        )
+
+    def test_blank_or_invalid_custom_radius_falls_back_to_8px(self):
+        # Sine passes the text box as it is; an empty or invalid value must not
+        # leave square corners. A registered property drops to its initial value.
+        rule = re.search(r"@property --btrnewtab-checked-radius\s*\{([^{}]*)\}", self.extension)
+        self.assertIsNotNone(rule)
+        self.assertIn('syntax: "<length-percentage>+";', rule.group(1))
+        self.assertIn("inherits: false;", rule.group(1))
+        self.assertIn("initial-value: 8px;", rule.group(1))
+
+    def test_licence_boundary_is_stated_after_the_delimiter(self):
+        self.assertTrue(self.extension.lstrip().startswith("/* Licence: from this line to the end"))
+        self.assertIn("not covered by the MPL", self.extension)
 
     def test_extension_avoids_failed_positioning_and_hardcoded_styling(self):
         self.assertTrue(self.extension, "the independently designed extension must exist")

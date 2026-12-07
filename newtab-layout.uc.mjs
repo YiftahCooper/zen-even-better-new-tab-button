@@ -1,3 +1,6 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 /* Gecko needs author-origin ::part sizing for the native shadow slot.
  * Section scrolling keeps native input behavior through the shared support below.
  * No preferences, tabs, folders, or native methods are changed by this module.

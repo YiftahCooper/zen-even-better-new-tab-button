@@ -109,6 +109,19 @@ zen-folder .tab-group-label {
 }
 
 /* === Even Better New Tab Button: sticky extension === */
+/* Licence: from this line to the end of the file is this fork's work, under the
+   Mozilla Public License 2.0 (see LICENSE and NOTICE). Everything above it is
+   themaster5209's original stylesheet, which was published without a licence and is
+   not covered by the MPL. */
+
+/* The custom New Tab roundness, checked: a blank or invalid size (Sine passes the
+   text box as it is) falls back to the advertised 8px instead of square corners. */
+@property --btrnewtab-checked-radius {
+    syntax: "<length-percentage>+";
+    inherits: false;
+    initial-value: 8px;
+}
+
 @media (-moz-pref("btrnewtab.sticky")) {
     #tabbrowser-tabs {
         --btrnewtab-button-block-margin:
@@ -195,7 +208,8 @@ zen-folder .tab-group-label {
 
     @media (-moz-pref("btrnewtab.enable-border-radius")) {
         #vertical-tabs-newtab-button.toolbarbutton-1 {
-            border-radius: var(--btrnewtab-border-radius) !important;
+            --btrnewtab-checked-radius: var(--btrnewtab-border-radius);
+            border-radius: var(--btrnewtab-checked-radius) !important;
         }
     }
 

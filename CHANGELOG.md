@@ -10,10 +10,12 @@ unchanged from the README in December 2026.
   (off by default). Off keeps the wide, squarer highlight. On lines the
   highlight up with the tab highlights below it and rounds it like Zen's own
   button. **Customise How Round the New Tab Button Is** still wins when it is on.
+- With the button kept visible, an empty or invalid New Tab roundness size now gives
+  the advertised 8px instead of square corners.
 - Setting labels in Title Case. Their meaning and stored settings are unchanged.
 - This fork's own changes are now under the Mozilla Public License 2.0 (see
-  [LICENSE](LICENSE)); the original author's code is not covered by it (see the
-  README's Credits).
+  [LICENSE](LICENSE)); the original author's code is not covered by it.
+  [NOTICE](NOTICE) and a note in the stylesheet say which parts are which.
 - `theme.json` now names the original author, the settings file, the update
   time, `createdAt` and `fork`, which Sine's store reads.
 
