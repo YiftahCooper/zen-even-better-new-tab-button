@@ -26,7 +26,8 @@ Normally, Zen's New Tab button scrolls away with your tabs. With this mod:
 - The **+** button stays in place, just above your ordinary tabs. Only the
   ordinary tabs scroll.
 - Pinned tabs and folders stay above the button. If they get very tall, they
-  scroll in their own area, so you can always see at least two ordinary tabs.
+  scroll in their own area, so at least two ordinary tabs stay in view (unless
+  the window is very short; see Known problems).
 - When you change tabs with the keyboard, the list scrolls to show the tab you
   picked.
 - When you drag a tab to the top or bottom edge of the list, the list scrolls.
