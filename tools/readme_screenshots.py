@@ -652,12 +652,92 @@ def side_by_side(a, b, out, gap=24):
     print(f'{out.name} {canvas.shape[1]}x{h}', flush=True)
 
 
+# Without Sine's JavaScript (sine.allow-unsafe-js off) the script never moves older
+# settings, so the CSS alone must keep each old highlight's width and give the +
+# the tabs' corners: 1.0.8's choices, and 1.0.7's checkboxes as Sine left them.
+NO_JS = r'''
+  const P = Services.prefs, out = [];
+  const tabBg = () => T.tabs[3].querySelector('.tab-background');
+  const radius = el => getComputedStyle(el).borderTopLeftRadius;
+  const box = el => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; };
+  const button = () => P.getBoolPref('btrnewtab.sticky') ? T.button()
+    : [...document.querySelectorAll('#tabs-newtab-button')].find(b => b.getBoundingClientRect().width);
+  out.push(['the script did not run (1.0.7 values still there)', P.prefHasUserValue('btrnewtab.zen-hover') && P.prefHasUserValue('btrtabs.enable-border-radius')]);
+  const set = prefs => { for (const [k, v] of Object.entries(prefs)) typeof v === 'boolean' ? P.setBoolPref(k, v) : P.setStringPref(k, v); };
+  const old = {'btrtabs.enable-border-radius': false, 'btrnewtab.enable-border-radius': false, 'btrnewtab.zen-hover': false};
+  // Wide's own place, for comparison.
+  set({...old, 'btrtabs.corners': 'zen', 'btrnewtab.highlight': 'wide'}); await sleep(400);
+  const wide = box(button()), tabs = box(tabBg());
+  const cases = [
+    ['1.0.8 Tab Width, Custom Corners, Rounded tabs', {...old, 'btrtabs.corners': '8px', 'btrnewtab.highlight': 'tabs-custom'}, 'tabs', '8px'],
+    ["1.0.8 Tab Width, Zen's Corners, Zen's Default tabs", {...old, 'btrtabs.corners': 'zen', 'btrnewtab.highlight': 'tabs'}, 'tabs', null],
+    ['1.0.8 Wide, Custom Corners, Square tabs', {...old, 'btrtabs.corners': '0px', 'btrnewtab.highlight': 'custom'}, 'wide', '0px'],
+    ["1.0.7 rounded tabs 18px, own + roundness, Zen-style highlight (Sine's defaults in the new menus)",
+     {'btrtabs.enable-border-radius': true, 'btrnewtab.enable-border-radius': true, 'btrnewtab.zen-hover': true, 'btrtabs.corners': 'zen', 'btrnewtab.highlight': 'wide'}, 'tabs', '18px'],
+    ['1.0.7 rounded tabs 18px, own + roundness, no Zen-style highlight',
+     {'btrtabs.enable-border-radius': true, 'btrnewtab.enable-border-radius': true, 'btrnewtab.zen-hover': false, 'btrtabs.corners': 'zen', 'btrnewtab.highlight': 'wide'}, 'wide', '18px'],
+    ['1.0.7 Zen-style highlight, new menus never shown (nothing stored)',
+     {'btrtabs.enable-border-radius': false, 'btrnewtab.enable-border-radius': false, 'btrnewtab.zen-hover': true}, 'tabs', null],
+  ];
+  for (const sticky of [true, false]) {
+    P.setBoolPref('btrnewtab.sticky', sticky); await sleep(800);
+    for (const [label, prefs, width, corner] of cases) {
+      if (label.includes('nothing stored')) { set(prefs); P.clearUserPref('btrtabs.corners'); P.clearUserPref('btrnewtab.highlight'); }
+      else set(prefs);
+      await sleep(400);
+      const b = button(), t = tabBg(), got = [radius(b), box(b)], tr = radius(t);
+      const wantBox = sticky ? (width === 'tabs' ? tabs : wide) : null;
+      const ok = got[0] === tr && (corner === null || tr === corner) && (!wantBox || (got[1][0] === wantBox[0] && got[1][1] === wantBox[1]));
+      out.push([`kept in view ${sticky}: ${label}: the tabs' corners${sticky ? ', ' + (width === 'tabs' ? "the tabs' width" : 'wide') : ''}`, ok, got, tr, wantBox]);
+    }
+  }
+  P.setBoolPref('btrnewtab.sticky', true);
+  return out;'''
+NO_JS_PREFS = {'sine.allow-unsafe-js': False, 'btrtabs.border-radius': '18px', 'btrnewtab.border-radius': '23px',
+               'btrtabs.enable-border-radius': True, 'btrnewtab.zen-hover': True, 'btrnewtab.enable-border-radius': True}
+
+
+def no_js(s, js, full):
+    for row in js(NO_JS):
+        print(('PASS ' if row[1] else 'FAIL ') + row[0], row[2:], flush=True)
+
+
+# A percentage Custom Size (here 40% / 8px) is measured against each shape's own
+# box. Prints the drawn horizontal and vertical corner radius of the tab and the +,
+# in pixels: As Wide as Tabs matches the tab exactly; Wide is a little wider, so
+# its curve is a little longer (documented in the README).
+PERCENT = r'''
+  const P = Services.prefs, out = [];
+  const used = el => { const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    const [h, v = h] = cs.borderTopLeftRadius.split(' ');
+    const px = (x, size) => x.endsWith('%') ? parseFloat(x) / 100 * size : parseFloat(x);
+    return [Math.round(px(h, r.width) * 10) / 10, Math.round(px(v, r.height) * 10) / 10, Math.round(r.width * 10) / 10]; };
+  P.setStringPref('btrtabs.border-radius', '40% / 8px'); await T.rebuild();
+  P.setStringPref('btrtabs.corners', 'custom');
+  for (const width of ['tabs', 'wide']) {
+    P.setStringPref('btrnewtab.highlight', width); await sleep(400);
+    const t = used(T.tabs[3].querySelector('.tab-background')), b = used(T.button());
+    out.push([width, t, b]);
+  }
+  for (const k of ['btrtabs.corners', 'btrtabs.border-radius', 'btrnewtab.highlight']) P.clearUserPref(k);
+  await T.rebuild();
+  return out;'''
+
+
+def percent(s, js, full):
+    rows = js(PERCENT)
+    for width, tab, button in rows:
+        same = tab[:2] == button[:2]
+        print(('PASS ' if same or width == 'wide' else 'FAIL ') + f"40% / 8px, {width}: tab [h, v, width] {tab}, + {button}"
+              + ('' if width != 'wide' else f" (Wide: {'same' if same else 'differs, as documented'})"), flush=True)
+
+
 SHOTS = {'probe': probe, 'sticky-demo': sticky_demo, 'collapsed-sidebar': collapsed_sidebar,
          'tall-pinned': tall_pinned, 'roundness': roundness, 'hover-highlight': hover_highlight,
          'zen-setting-top': zen_setting_top,
          'mod-settings': mod_settings, 'corners': corners, 'migration': migration, 'preview': preview,
-         'migration-108': migration_108}
-CHECKS = {'corners', 'migration', 'preview', 'migration-108'}
+         'migration-108': migration_108, 'no-js': no_js, 'percent': percent}
+CHECKS = {'corners', 'migration', 'preview', 'migration-108', 'no-js', 'percent'}
 
 
 def main():
@@ -671,7 +751,8 @@ def main():
     SCRATCH.mkdir(parents=True, exist_ok=True)
     display = os.environ.get('ZENSHOT_DISPLAY', '127.0.0.1:95')
     prefs = dict(PREFS, **OLD_PREFS) if names == ['migration'] else \
-        dict(PREFS, **OLD_PREFS_108) if names == ['migration-108'] else PREFS
+        dict(PREFS, **OLD_PREFS_108) if names == ['migration-108'] else \
+        dict(PREFS, **NO_JS_PREFS) if names == ['no-js'] else PREFS
     with Screen(size=(1280, 800), scale=2, display=display) as s, s.zen('ntb-shots', mods=[REPO], prefs=prefs) as z:
         z.ready()
         ZEN.append(z)

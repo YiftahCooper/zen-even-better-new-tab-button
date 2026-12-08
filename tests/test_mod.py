@@ -167,33 +167,39 @@ class UpstreamPreservationTests(unittest.TestCase):
     def test_highlight_corners_follow_tab_corners_and_it_only_sets_a_width(self):
         css = CSS_PATH.read_text(encoding="utf-8")
         _upstream, _sep, extension = css.partition(EXTENSION_DELIMITER)
-        self.assertNotIn("btrnewtab.zen-hover", extension)
-        self.assertNotIn("tabs-custom", extension)
         self.assertNotIn("--btrnewtab-border-radius", extension)
         self.assertNotIn("--btrnewtab-checked-radius", extension)
-        # The only old checkbox the extension reads is upstream's own button
-        # roundness, to stay out of its way where it is still on (no JavaScript).
-        self.assertEqual(re.findall(r'-moz-pref\("([^"]+enable-border-radius)"\)', extension),
-                         ["btrnewtab.enable-border-radius"] * 2)
+        # The button's corners never depend on its own old roundness checkbox: the
+        # extension's rules come after upstream's and override it.
+        self.assertNotIn("btrnewtab.enable-border-radius", extension)
         buttons = re.compile(r"#vertical-tabs-newtab-button\.toolbarbutton-1,\s*#tabs-newtab-button\.toolbarbutton-1 \{")
-        # Zen's Default: Zen's tab corners, before (so under) the Tab Corners choices.
-        zen = buttons.search(extension).start()
-        self.assertIn("border-radius: var(--border-radius-medium, 14px) !important", extension[zen:zen + 200])
+        found = [m.start() for m in buttons.finditer(extension)]
         gate = extension.index('@media (-moz-pref("btrtabs.corners", "0px")) or')
-        self.assertLess(zen, gate)
-        # Every other Tab Corners choice: the tabs' own corner variable, for both buttons.
-        chosen = buttons.search(extension, gate).start()
-        self.assertLess(chosen, extension.index('@media (-moz-pref("btrfolders.corners", "0px")) or'))
-        self.assertIn("border-radius: var(--btrntb-tab-radius) !important", extension[chosen:chosen + 200])
-        # The highlight choice is only a width, kept in view.
+        # 1. Zen's Default: Zen's tab corners, always, first (so under the rest).
+        self.assertIn("border-radius: var(--border-radius-medium, 14px) !important", extension[found[0]:found[0] + 200])
+        self.assertNotIn("@media", extension[found[0] - 120:found[0]].split("*/")[-1])
+        # 2. Without the script, 1.0.7's tab checkbox still shapes the tabs (upstream's
+        #    rule); the button takes the same size.
+        legacy = extension.index('@media (-moz-pref("btrtabs.enable-border-radius")) {')
+        self.assertLess(found[0], legacy)
+        self.assertLess(legacy, found[1])
+        self.assertIn("border-radius: var(--btrtabs-border-radius) !important", extension[found[1]:found[1] + 200])
+        self.assertLess(found[1], gate)
+        # 3. Every Tab Corners choice: the tabs' own corner variable, for both buttons.
+        self.assertLess(gate, found[2])
+        self.assertLess(found[2], extension.index('@media (-moz-pref("btrfolders.corners", "0px")) or'))
+        self.assertIn("border-radius: var(--btrntb-tab-radius) !important", extension[found[2]:found[2] + 200])
+        # The highlight choice is only a width, kept in view. Old values that the
+        # script would move keep their width without it.
         sticky = extension.index('@media (-moz-pref("btrnewtab.sticky"))')
         self.assertNotIn('"btrnewtab.highlight"', extension[:sticky])
-        rule = extension.index('@media (-moz-pref("btrnewtab.highlight", "tabs"))', sticky)
+        rule = extension.index('@media (-moz-pref("btrnewtab.highlight", "tabs")) or (-moz-pref("btrnewtab.highlight", "tabs-custom")) or', sticky)
+        self.assertIn('((-moz-pref("btrnewtab.zen-hover")) and (not (-moz-pref("btrnewtab.highlight", "custom"))))', extension[rule:rule + 300])
         block = extension[rule:extension.index("}\n    }", rule)]
         self.assertIn('[zen-sidebar-expanded="true"]', block)
         self.assertIn("margin-inline: calc(var(--zen-toolbox-padding, 5px) + 4px) !important", block)
         self.assertNotIn("border-radius", block)
-        self.assertEqual(extension.count('"btrnewtab.highlight"'), 1)
+        self.assertEqual(extension.count('-moz-pref("btrnewtab.highlight"'), 3)
 
     def test_every_corner_choice_sets_a_radius_and_opens_the_gate(self):
         css = CSS_PATH.read_text(encoding="utf-8")

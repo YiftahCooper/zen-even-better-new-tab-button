@@ -123,10 +123,12 @@ zen-folder .tab-group-label {
    directly: a keyword such as inherit, or a blank or invalid size, gives square
    corners there too.
    Since 1.0.9 the New Tab Button's highlight takes its corners from Tab Corners,
-   kept in view or not, so it always matches the tabs. It is skipped while the
-   original author's own button-roundness checkbox is still on, which happens only
-   without Sine's JavaScript (the script otherwise migrates and clears it), so that
-   setting keeps working there. */
+   kept in view or not, so it always matches the tabs. Without Sine's JavaScript
+   the older settings are never moved, so the button follows whatever shapes the
+   tabs: a Tab Corners choice, else 1.0.7's tab-roundness checkbox and size (the
+   original rule above), else Zen's own corners. The original author's own
+   button-roundness rule above is overridden by these, since its size setting is
+   gone. */
 @media (-moz-pref("btrtabs.corners", "0px")) { :root { --btrntb-tab-radius: 0px; } }
 @media (-moz-pref("btrtabs.corners", "4px")) { :root { --btrntb-tab-radius: 4px; } }
 @media (-moz-pref("btrtabs.corners", "8px")) { :root { --btrntb-tab-radius: 8px; } }
@@ -139,11 +141,17 @@ zen-folder .tab-group-label {
 @media (-moz-pref("btrfolders.corners", "custom")) { :root { --btrntb-folder-radius: var(--btrfolders-border-radius); } }
 
 /* Zen's Default tab corners: the button gets the corners Zen gives its tabs.
-   Any other choice overrides this in the next rule. */
-@media not (-moz-pref("btrnewtab.enable-border-radius")) {
+   Any other choice overrides this in the next rules. */
+#vertical-tabs-newtab-button.toolbarbutton-1,
+#tabs-newtab-button.toolbarbutton-1 {
+    border-radius: var(--border-radius-medium, 14px) !important;
+}
+/* 1.0.7's tab-roundness checkbox, still set only without Sine's JavaScript: the
+   tabs take its size (the original rule above), so the button does too. */
+@media (-moz-pref("btrtabs.enable-border-radius")) {
     #vertical-tabs-newtab-button.toolbarbutton-1,
     #tabs-newtab-button.toolbarbutton-1 {
-        border-radius: var(--border-radius-medium, 14px) !important;
+        border-radius: var(--btrtabs-border-radius) !important;
     }
 }
 
@@ -154,11 +162,9 @@ zen-folder .tab-group-label {
     .tab-group-container {
         border-radius: var(--btrntb-tab-radius) !important;
     }
-    @media not (-moz-pref("btrnewtab.enable-border-radius")) {
-        #vertical-tabs-newtab-button.toolbarbutton-1,
-        #tabs-newtab-button.toolbarbutton-1 {
-            border-radius: var(--btrntb-tab-radius) !important;
-        }
+    #vertical-tabs-newtab-button.toolbarbutton-1,
+    #tabs-newtab-button.toolbarbutton-1 {
+        border-radius: var(--btrntb-tab-radius) !important;
     }
 }
 
@@ -251,7 +257,11 @@ zen-folder .tab-group-label {
        with the tab highlights below it. "Wide" (the default) is 4px from the
        sidebar's edges, as in the original mod. In its normal place the button
        keeps Zen's own width, so the choice only shows here. */
-    @media (-moz-pref("btrnewtab.highlight", "tabs")) {
+    /* Without Sine's JavaScript the older values are never moved: 1.0.8's "Tab
+       Width, Custom Corners" and 1.0.7's Zen-style highlight (unless a wide
+       choice was made since) keep this width. */
+    @media (-moz-pref("btrnewtab.highlight", "tabs")) or (-moz-pref("btrnewtab.highlight", "tabs-custom")) or
+           ((-moz-pref("btrnewtab.zen-hover")) and (not (-moz-pref("btrnewtab.highlight", "custom")))) {
         :root[zen-sidebar-expanded="true"] #vertical-tabs-newtab-button.toolbarbutton-1 {
             margin-inline: calc(var(--zen-toolbox-padding, 5px) + 4px) !important;
         }

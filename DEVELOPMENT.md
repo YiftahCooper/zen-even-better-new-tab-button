@@ -76,14 +76,19 @@ than replace live Zen and Sine testing.
 
 `tools/readme_screenshots.py` regenerates the pictures in `assets/` in a disposable Zen
 on a private virtual screen, with fictional local pages (see its docstring). It never
-touches another Zen profile. It also has four checks that print PASS or FAIL:
+touches another Zen profile. It also has six checks that print PASS or FAIL:
 `corners` (every corner and highlight choice against the real sidebar, kept in view
 and not: the button's corners equal the tab's for every Tab Corners choice),
 `preview` (the settings preview against the real sidebar in seven setting
 combinations, its colours in light and dark, and the conditional rows' visibility),
 `migration` (run on its own; starts Zen with 1.0.7 settings and the dropdown defaults
 Sine writes, as if its page had been built first) and `migration-108` (run on its
-own; starts Zen with 1.0.8's Tab Width, Custom Corners). `tools/highlight_compare.py`
+own; starts Zen with 1.0.8's Tab Width, Custom Corners), `no-js` (run on its own;
+starts Zen with Sine's JavaScript off and 1.0.7 settings, then sets 1.0.7 and 1.0.8
+values the script would have moved: the + keeps the old width and the tabs' corners)
+and `percent` (a `40% / 8px` Custom Size: the drawn corner of the tab and the + in
+pixels; As Wide as Tabs matches, Wide's curve is a little longer, as the README
+says). `tools/highlight_compare.py`
 runs Zen with 1.0.8 (from `main`) and then this checkout for 18 combinations of 1.0.8
 settings and writes side-by-side pictures, light and dark. `tools/upgrade_check.py`
 is the 1.0.7 to 1.0.8 record (see its docstring).

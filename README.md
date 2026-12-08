@@ -75,6 +75,9 @@ the words "New Tab".
 **Zen's Default**, **Square**, **Slightly Rounded (4 px)**, **Rounded (8 px)**,
 **Fully Rounded** (round ends) or **Custom Size**, which shows a box for any size
 (for example `6px`). The + button's highlight takes the same corners as your tabs.
+A size in % (such as `40%`) is measured against each shape's own width and height.
+The **Wide** highlight is a little wider than the tabs, so with a % size its curve is
+a few pixels longer; sizes in px, the presets and **As Wide as Tabs** match exactly.
 Essentials (Zen's grid of favourite sites at the top) keep Zen's look. Any choice but Zen's default for folders also moves the folder icon and name
 slightly inwards.
 
@@ -123,8 +126,9 @@ corners instead (see [CHANGELOG.md](CHANGELOG.md)).
   about 400 pixels tall) can cut off the + button. Not fixed yet.
 - **Without Sine's JavaScript setting**, the corners and highlight still work, but
   keeping the button in view doesn't work properly (tall pinned folders can hide your
-  ordinary tabs), so switch it off. The settings preview and the move of older
-  settings need the script too. The script helps the tab areas scroll, fixes the
+  ordinary tabs), so switch it off. The settings preview needs the script too. Older
+  settings are then not moved, but they keep their look: the highlight keeps its
+  width, and its corners follow the tabs. The script helps the tab areas scroll, fixes the
   button's position after Zen starts and draws the preview; it does not create or
   move tabs or connect to the internet.
 - Tested on Zen 1.25.1b (December 2026) on Linux in a fresh profile. Version 1.0.7 was

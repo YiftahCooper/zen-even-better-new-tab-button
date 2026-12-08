@@ -33,6 +33,24 @@ staged local tabs (3 pinned) and a staged folder. Run with
   changed, to the tab's corner. The width never changed.
 - Unit: 15 Python tests, 26 Node tests.
 
+### Review fixes: without Sine's JavaScript, and % sizes (2026-12-09)
+
+Same setup. `corners` 38 PASS, `preview` 20 PASS, `migration` PASS, `migration-108`
+PASS again after the CSS change.
+
+- `no-js` (Sine's JavaScript off, so nothing is moved): 13 PASS. Kept in view, 1.0.8's
+  Tab Width, Custom Corners and Tab Width, Zen's Corners keep the tabs' width (x 9-271),
+  Wide, Custom Corners stays wide (x 4-276); 1.0.7's Zen-style highlight keeps the
+  tabs' width, also with Sine's Wide default stored in the new menu; in every case the
+  + has the tabs' corners, including tabs still rounded by 1.0.7's checkbox (18 px).
+  Not kept in view, the + has the tabs' corners in all six cases. The same check on
+  the earlier 1.0.9 CSS (`d4f2db8`) gave 6 FAIL: Tab Width, Custom Corners and the
+  Zen-style highlight went wide, and with 1.0.7's checkboxes the + had 8 px or 0 px
+  corners next to 18 px tabs.
+- `percent` (Custom Size `40% / 8px`): tab 104.8 x 8 px on a 262 px box; As Wide as
+  Tabs + the same; Wide + 108.8 x 8 px on its 272 px box. Documented in the README.
+- Unit: 15 Python tests, 26 Node tests.
+
 ## Version 1.0.8
 
 ### One control per thing, settings preview, migration (2026-12-08)

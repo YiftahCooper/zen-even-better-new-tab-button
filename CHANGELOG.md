@@ -22,6 +22,15 @@ unchanged from the README in December 2026.
   corners. The width never changes. Nothing else changes.
 - The settings preview and the description of **Tab Corners** say that the highlight
   follows the tabs.
+- Without Sine's JavaScript setting (so nothing is moved), the older choices keep
+  their width: 1.0.8's **Tab Width** choices and 1.0.7's Zen-style highlight stay as
+  wide as the tabs. The highlight's corners follow the tabs there too, including tabs
+  still rounded by 1.0.7's checkbox and size.
+- A % size in **Custom Size** is measured against each shape's own box, so the **Wide**
+  highlight's curve can be a few pixels longer than the tabs'. Matching it exactly
+  would need a script watching every change of tab size, and it would still differ
+  without Sine's JavaScript; px sizes, the presets and **As Wide as Tabs** match
+  exactly.
 
 ## 1.0.8 (2026-12-08)
 
