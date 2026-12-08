@@ -126,17 +126,20 @@ zen-folder .tab-group-label {
    Highlight dropdown, replace the original checkbox-and-size pairs. The original
    rules above key on the old *.enable-border-radius checkboxes, which the script
    migrates to these dropdowns once and then clears, so those rules stay idle.
-   "custom" uses the size box (Sine's --btr*-border-radius variable). */
+   "custom" uses the size box (Sine's --btr*-border-radius variable) with no
+   fallback of its own, so every size draws as in 1.0.7, which used the variable
+   directly: a keyword such as inherit, or a blank or invalid size, gives square
+   corners there too. */
 @media (-moz-pref("btrtabs.corners", "0px")) { :root { --btrntb-tab-radius: 0px; } }
 @media (-moz-pref("btrtabs.corners", "4px")) { :root { --btrntb-tab-radius: 4px; } }
 @media (-moz-pref("btrtabs.corners", "8px")) { :root { --btrntb-tab-radius: 8px; } }
 @media (-moz-pref("btrtabs.corners", "999px")) { :root { --btrntb-tab-radius: 999px; } }
-@media (-moz-pref("btrtabs.corners", "custom")) { :root { --btrntb-tab-radius: var(--btrtabs-border-radius, 8px); } }
+@media (-moz-pref("btrtabs.corners", "custom")) { :root { --btrntb-tab-radius: var(--btrtabs-border-radius); } }
 @media (-moz-pref("btrfolders.corners", "0px")) { :root { --btrntb-folder-radius: 0px; } }
 @media (-moz-pref("btrfolders.corners", "4px")) { :root { --btrntb-folder-radius: 4px; } }
 @media (-moz-pref("btrfolders.corners", "8px")) { :root { --btrntb-folder-radius: 8px; } }
 @media (-moz-pref("btrfolders.corners", "999px")) { :root { --btrntb-folder-radius: 999px; } }
-@media (-moz-pref("btrfolders.corners", "custom")) { :root { --btrntb-folder-radius: var(--btrfolders-border-radius, 8px); } }
+@media (-moz-pref("btrfolders.corners", "custom")) { :root { --btrntb-folder-radius: var(--btrfolders-border-radius); } }
 
 @media (-moz-pref("btrtabs.corners", "0px")) or (-moz-pref("btrtabs.corners", "4px")) or
        (-moz-pref("btrtabs.corners", "8px")) or (-moz-pref("btrtabs.corners", "999px")) or

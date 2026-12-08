@@ -45,16 +45,17 @@ stated, sidebar 280 px, 44 staged local tabs (3 pinned) and a staged folder. Run
   Tab Corners Custom with 18px kept, Folder Corners 4 px, highlight Tab Width, Zen's
   Corners, the unused 23px kept, old checkboxes cleared. The tab drew 18 px; the
   button drew Zen's 14 px at the tab's width, as in 1.0.7.
-- `tools/upgrade_check.py`: 28 combinations of 1.0.7 settings (own button corners,
+- `tools/upgrade_check.py`: 42 combinations of 1.0.7 settings (own button corners,
   Zen-style highlight, kept in view, each on and off, with and without custom tab and
-  folder corners; own button corners `4px / 12px` and `10px 3px` with the Zen-style
-  highlight and kept in view each on and off; plus four tab/folder sizes including
-  uneven ones), first in Zen with 1.0.7 and then with 1.0.8, where Sine built its
+  folder corners; own button corners `4px / 12px`, `10px 3px`, blank, `nonsense` and
+  `inherit` with the Zen-style highlight and kept in view each on and off; plus six
+  tab/folder sizes including uneven ones, `inherit`, blank and `nonsense`), first in Zen with 1.0.7 and then with 1.0.8, where Sine built its
   settings page (writing all three dropdown defaults) before each migration and the
   page stayed open while the script loaded twice in a row; the page's three
-  dropdowns then showed the migrated value and its label in all 28. Button box and corners, tab box
+  dropdowns then showed the migrated value, its label and the menu's selected item
+  in all 42. Button box and corners, tab box
   and corners, folder `::before`/`::after` corners, folder icon and name positions
-  and the folder's group corners were identical to 1.0.7 in all 28, and unchanged by
+  and the folder's group corners were identical to 1.0.7 in all 42, and unchanged by
   a second load of the script. Both runs set Zen's corners to values the mod never
   uses (`--border-radius-medium` 11 px, and 5 px on Zen's own button in its normal
   place), so a forced corner shows as a difference: the previous build (`0b118b3`,

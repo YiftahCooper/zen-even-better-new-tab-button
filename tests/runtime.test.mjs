@@ -478,10 +478,12 @@ function settingsPage(shown) {
     const items = Object.entries(options).map(([value, label]) => element({ value, label }));
     const list = element({ value: shown[id], label: options[shown[id]] });
     list.querySelectorAll = () => items;
+    // Attached menus keep the item they picked until selectedItem is set.
+    list.selectedItem = items.find(i => i.attrs.value === shown[id]);
     return [id, { querySelector: () => list, list }];
   }));
   return { document: { getElementById: id => rows[id] ?? null },
-    shown: () => Object.fromEntries(Object.entries(rows).map(([id, r]) => [id, [r.list.attrs.value, r.list.attrs.label]])) };
+    shown: () => Object.fromEntries(Object.entries(rows).map(([id, r]) => [id, [r.list.attrs.value, r.list.attrs.label, r.list.selectedItem?.attrs.value]])) };
 }
 
 test('an open Sine settings page shows the migrated choices, also after an immediate double load', () => {
@@ -491,13 +493,13 @@ test('an open Sine settings page shows the migrated choices, also after an immed
   const browserWindow = { document: { getElementById: () => null }, gBrowser: { browsers: [{ contentDocument: page.document }, { get contentDocument() { throw new Error('remote'); } }] } };
   const f = fixture({ Services: { prefs, wm: { getEnumerator: () => [browserWindow] } } });
   f.load(); f.load();
-  assert.deepEqual(page.shown(), { 'btrnewtab-highlight': ['tabs-custom', 'Tab Width, Custom Corners'],
-    'btrtabs-corners': ['4px', 'Slightly Rounded (4 px)'], 'btrfolders-corners': ['zen', "Zen's Default"] });
+  assert.deepEqual(page.shown(), { 'btrnewtab-highlight': ['tabs-custom', 'Tab Width, Custom Corners', 'tabs-custom'],
+    'btrtabs-corners': ['4px', 'Slightly Rounded (4 px)', '4px'], 'btrfolders-corners': ['zen', "Zen's Default", 'zen'] });
   // Nothing to move: the page is left alone.
   const quiet = settingsPage({ 'btrnewtab-highlight': 'custom', 'btrtabs-corners': 'zen', 'btrfolders-corners': 'zen' });
   const g = fixture({ Services: { prefs: userPrefs({ 'btrnewtab.highlight': 'custom' }), wm: { getEnumerator: () => [{ document: quiet.document }] } } });
   g.load();
-  assert.deepEqual(quiet.shown()['btrnewtab-highlight'], ['custom', 'Wide, Custom Corners']);
+  assert.deepEqual(quiet.shown()['btrnewtab-highlight'], ['custom', 'Wide, Custom Corners', 'custom']);
   for (const fn of [...f.unloads, ...g.unloads]) fn();
 });
 

@@ -12,7 +12,8 @@ Runs a disposable Zen twice, one at a time:
      first builds its settings page (which writes the dropdown defaults, as it
      can before the script's first run). With that page still open, as when a mod
      is updated from it, the script is loaded twice in a row, which runs the
-     migration; the page's dropdowns must then show the migrated choices. Then
+     migration; the page's dropdowns must then show the migrated choices (value,
+     label and the selected item of the menu). Then
      the same measurements, and once more after another load. Every measurement
      must equal 1.0.7's.
 
@@ -72,13 +73,16 @@ def combinations():
         name = (f"own corners {'on' if custom else 'off'}, Zen highlight {'on' if zen else 'off'}, "
                 f"kept in view {'on' if sticky else 'off'}, tab/folder corners {tabs + '/18px' if tabs else 'off'}")
         out.append((name, bools, strings))
-    # Button sizes with several values, which 1.0.7 accepted: drawn as typed on the
-    # button in its normal place, and as 1.0.7's checked size when kept in view.
-    for radius, zen, sticky in itertools.product(['4px / 12px', '10px 3px'], [False, True], [True, False]):
+    # Button sizes with several values, which 1.0.7 accepted, and blank, invalid
+    # and keyword sizes: drawn as typed on the button in its normal place, and as
+    # 1.0.7's checked size (8px for anything it rejects) when kept in view.
+    for radius, zen, sticky in itertools.product(['4px / 12px', '10px 3px', '', 'nonsense', 'inherit'],
+                                                 [False, True], [True, False]):
         out.append((f"own corners {radius}, Zen highlight {'on' if zen else 'off'}, kept in view {'on' if sticky else 'off'}",
                     {'btrnewtab.enable-border-radius': True, 'btrnewtab.zen-hover': zen, 'btrnewtab.sticky': sticky},
                     dict(SIZES, **{'btrnewtab.border-radius': radius})))
-    for tab, folder in [('0', '4px'), ('8px', '0px'), ('18px', '8px'), ('3px 9px', '2px 12px')]:
+    for tab, folder in [('0', '4px'), ('8px', '0px'), ('18px', '8px'), ('3px 9px', '2px 12px'),
+                        ('inherit', 'inherit'), ('', 'nonsense')]:
         out.append((f'tab corners {tab}, folder corners {folder}',
                     {'btrtabs.enable-border-radius': True, 'btrfolders.enable-border-radius': True, 'btrnewtab.sticky': True},
                     dict(SIZES, **{'btrtabs.border-radius': tab, 'btrfolders.border-radius': folder})))
@@ -126,7 +130,8 @@ SINE_FIRST_THEN_MIGRATE = r'''
   const shown = Object.fromEntries(%s.map(k => {
     const list = doc().getElementById(k.replaceAll('.', '-'))?.querySelector('menulist');
     const item = list && [...list.querySelectorAll('menuitem')].find(i => i.getAttribute('value') === P.getStringPref(k, ''));
-    return [k, [list?.getAttribute('value'), P.getStringPref(k, ''), list?.getAttribute('label') === item?.getAttribute('label')]];
+    return [k, [list?.getAttribute('value'), P.getStringPref(k, ''), list?.getAttribute('label') === item?.getAttribute('label'),
+                list?.selectedItem?.getAttribute('value')]];
   }));
   gBrowser.removeTab(tab); gBrowser.selectedTab = T.tabs[3]; await sleep(2000);
   const prefs = Object.fromEntries([...%s, ...%s, 'btrnewtab.border-radius'].filter(k => P.prefHasUserValue(k))
@@ -194,13 +199,13 @@ def main():
     b = run(REPO, 'new', after)
     failed = 0
     for (name, _, _), was, (info, now, again) in zip(combos, a, b):
-        shown_ok = all(v == p and label for v, p, label in info['shown'].values())
+        shown_ok = all(v == p == selected and label for v, p, label, selected in info['shown'].values())
         ok = was == now == again and len(info['defaults']) == len(NEW) and shown_ok
         failed += not ok
         print(('PASS ' if ok else 'FAIL ') + name, '->', info['prefs'], flush=True)
         if not ok:
             print('   1.0.7 ', was, '\n   1.0.8 ', now, '\n   again ', again, '\n   Sine wrote first:', info['defaults'],
-                  '\n   open page shows [shown, saved, label matches]:', info['shown'], flush=True)
+                  '\n   open page shows [value, saved, label matches, selected item]:', info['shown'], flush=True)
     print(f'{len(combos) - failed}/{len(combos)} combinations look the same after the upgrade', flush=True)
     shutil.rmtree(old, ignore_errors=True)
     sys.exit(1 if failed else 0)

@@ -56,7 +56,8 @@ four choices:
 - **Tab Width, Zen's Corners:** as wide as the tab highlights, with the rounder corners
   of Zen's own button.
 - **Wide, Custom Corners:** wide, with corners of the size you type in **New Tab
-  Button Corner Size** (for example `12px`; blank or invalid sizes give 8px).
+  Button Corner Size** (for example `12px`; a blank or invalid size gives 8px while
+  the button is kept in view, square corners otherwise, as in 1.0.7).
 - **Tab Width, Custom Corners:** as wide as the tab highlights, with corners of the
   size you type. To match tabs you made rounder or squarer, type the same size as
   your tabs.

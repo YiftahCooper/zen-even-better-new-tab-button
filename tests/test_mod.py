@@ -196,6 +196,10 @@ class UpstreamPreservationTests(unittest.TestCase):
                     gate = extension[extension.index(f'@media (-moz-pref("{kind}.corners", "0px")) or'):]
                     self.assertIn(f'(-moz-pref("{kind}.corners", "{value}"))', gate.split("{")[0])
             self.assertNotIn(f'"{kind}.corners", "zen"', extension)
+            # Custom passes the size on with no fallback, as 1.0.7 used it directly:
+            # inherit, blank or invalid sizes give the same corners as in 1.0.7.
+            size = "--btrtabs-border-radius" if kind == "btrtabs" else "--btrfolders-border-radius"
+            self.assertIn(f'@media (-moz-pref("{kind}.corners", "custom")) {{ :root {{ {var}: var({size}); }} }}', extension)
 
 
 class ExternalButtonCssContractTests(unittest.TestCase):

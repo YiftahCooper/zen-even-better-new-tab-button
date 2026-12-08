@@ -25,7 +25,7 @@
   {
     "type": "string",
     "property": "btrnewtab.border-radius",
-    "label": "New Tab Button Corner Size\nA size such as 8px or 12px. Blank or invalid sizes use 8px.",
+    "label": "New Tab Button Corner Size\nA size such as 8px or 12px. Blank or invalid: 8px while the button is kept in view, square corners otherwise.",
     "defaultValue": "8px",
     "placeholder": "8px",
     "conditions": [

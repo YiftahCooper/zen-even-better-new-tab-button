@@ -78,10 +78,17 @@ the same in both and that the open page shows the migrated choices.
 Sine sets the value a dropdown shows only when it builds the settings page, so
 `migrateSettings()` also sets the `label` and `value` of the matching `menulist` in
 any open settings page (found through `Services.wm`, by Sine's row id: the pref name
-with dashes), synchronously, before a second load could run. The button in its
+with dashes), and its `selectedItem` (Sine sets the attributes before attaching the
+menu, which is when a menulist picks its item; an attached one keeps its item),
+synchronously, before a second load could run. The button in its
 normal place takes the size straight into `border-radius`, as 1.0.7 did there; the
 registered `--btrnewtab-checked-radius` (`<length-percentage>+`, which rejects the
-slash syntax) is only used for the kept-in-view button, also as in 1.0.7.
+slash syntax, and falls back to 8px) is only used for the kept-in-view button, also as
+in 1.0.7. So a blank or invalid button size gives 8px kept in view and square corners
+in the normal place, as in 1.0.7, and the size box's description says so. The Custom
+tab and folder corners pass the size on with no fallback (`var(--btrtabs-border-radius)`),
+because 1.0.7 used it directly: a fallback would turn `inherit` (and an unset
+variable) into 8px where 1.0.7 drew square corners.
 
 ## Release checklist
 

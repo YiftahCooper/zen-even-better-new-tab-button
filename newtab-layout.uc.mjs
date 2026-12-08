@@ -114,7 +114,9 @@ function migrateSettings(prefs) {
 // Sine's settings page sets the value a dropdown shows only when it builds the
 // page; it does not follow later changes. Mods are usually updated from that
 // page, so it is often open when the migration runs. Show the new values there
-// at once (as Sine itself sets them), so the page agrees with the sidebar. This
+// at once: the label and value as Sine sets them, and, because the menu is
+// already on the page (Sine sets those before it attaches the menu, when the
+// menu picks its item), the selected item too. This
 // happens before the script can be loaded again, so a second load straight
 // after, which finds nothing left to migrate, can't lose it.
 function showInOpenSettings(written) {
@@ -134,6 +136,7 @@ function showInOpenSettings(written) {
       if (!item) continue;
       list.setAttribute('label', item.getAttribute('label'));
       list.setAttribute('value', value);
+      list.selectedItem = item;
     }
   }
 }
