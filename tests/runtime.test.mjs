@@ -379,33 +379,46 @@ test('1.0.8 migration moves old roundness and highlight choices to the dropdowns
   assert.deepEqual(migrated({ 'btrtabs.enable-border-radius': false, 'btrnewtab.zen-hover': false }), {});
 });
 
-test('every 1.0.7 New Tab Button combination keeps its look', () => {
-  // 1.0.7, kept in view: custom = own corners, wide; zen-hover = tab width and
-  // Zen's corners; both = tab width and own corners. Not kept in view only the
-  // own corners counted (zen-hover did nothing there); the four 1.0.8 choices
-  // draw the same in both places, so no corner size is ever written.
+test('1.0.7 New Tab Button choices become a width; the corners follow the tabs', () => {
+  // 1.0.7, kept in view: zen-hover = the tabs' width; its own corners left the
+  // width alone. Since 1.0.9 the corners always follow Tab Corners, so only the
+  // width moves over, and no corner size is ever written.
   const cases = [
     [{ 'btrnewtab.zen-hover': true }, { 'btrnewtab.highlight': 'tabs' }],
     [{ 'btrnewtab.enable-border-radius': true, 'btrnewtab.border-radius': '12px' },
-      { 'btrnewtab.border-radius': '12px', 'btrnewtab.highlight': 'custom' }],
+      { 'btrnewtab.border-radius': '12px' }],
     [{ 'btrnewtab.enable-border-radius': true, 'btrnewtab.zen-hover': true, 'btrnewtab.border-radius': '12px' },
-      { 'btrnewtab.border-radius': '12px', 'btrnewtab.highlight': 'tabs-custom' }],
-    // Zen-style highlight with rounder or squarer tabs: the button keeps Zen's corners.
+      { 'btrnewtab.border-radius': '12px', 'btrnewtab.highlight': 'tabs' }],
     [{ 'btrnewtab.zen-hover': true, 'btrtabs.enable-border-radius': true, 'btrtabs.border-radius': '4px' },
       { 'btrtabs.border-radius': '4px', 'btrtabs.corners': '4px', 'btrnewtab.highlight': 'tabs' }],
-    // A button size typed in 1.0.7 but not in use stays, for when it is used again.
     [{ 'btrnewtab.zen-hover': true, 'btrnewtab.border-radius': '23px' },
       { 'btrnewtab.border-radius': '23px', 'btrnewtab.highlight': 'tabs' }],
     [{ 'btrnewtab.enable-border-radius': false, 'btrnewtab.border-radius': '23px' }, { 'btrnewtab.border-radius': '23px' }],
     [{ 'btrnewtab.zen-hover': true, 'btrnewtab.enable-border-radius': false }, { 'btrnewtab.highlight': 'tabs' }],
     [{ 'btrnewtab.zen-hover': false, 'btrnewtab.enable-border-radius': true, 'btrnewtab.border-radius': '3px' },
-      { 'btrnewtab.border-radius': '3px', 'btrnewtab.highlight': 'custom' }],
+      { 'btrnewtab.border-radius': '3px' }],
   ];
   for (const [before, after] of cases) {
     assert.deepEqual(migrated(before), after, JSON.stringify(before));
     // The same when Sine wrote its defaults first.
     const withDefaults = migrated({ ...SINE_DEFAULTS, ...before });
     assert.deepEqual(withDefaults, { ...SINE_DEFAULTS, ...after }, 'defaults first: ' + JSON.stringify(before));
+  }
+});
+
+test('1.0.9 migration: the Custom Corners choices of 1.0.8 become their width', () => {
+  const cases = [
+    [{ 'btrnewtab.highlight': 'custom', 'btrnewtab.border-radius': '12px' }, { 'btrnewtab.highlight': 'wide', 'btrnewtab.border-radius': '12px' }],
+    [{ 'btrnewtab.highlight': 'tabs-custom', 'btrnewtab.border-radius': '4px / 12px' },
+      { 'btrnewtab.highlight': 'tabs', 'btrnewtab.border-radius': '4px / 12px' }],
+    [{ 'btrnewtab.highlight': 'tabs', 'btrtabs.corners': '8px' }, { 'btrnewtab.highlight': 'tabs', 'btrtabs.corners': '8px' }],
+    [{ 'btrnewtab.highlight': 'wide' }, { 'btrnewtab.highlight': 'wide' }],
+    [{ ...SINE_DEFAULTS, 'btrnewtab.highlight': 'tabs-custom', 'btrnewtab.sticky': false },
+      { ...SINE_DEFAULTS, 'btrnewtab.highlight': 'tabs', 'btrnewtab.sticky': false }],
+  ];
+  for (const [before, after] of cases) {
+    assert.deepEqual(migrated(before), after, JSON.stringify(before));
+    assert.deepEqual(migrated(migrated(before)), after, 'second run: ' + JSON.stringify(before));
   }
 });
 
@@ -419,9 +432,11 @@ test('old choices win over defaults Sine wrote before the first run', () => {
   assert.deepEqual(migrated({ ...SINE_DEFAULTS, 'btrtabs.enable-border-radius': false, 'btrnewtab.zen-hover': false }), SINE_DEFAULTS);
   // A dropdown holding something other than its default was set in 1.0.8 by the
   // user (Sine only ever writes the default), so it stays.
+  // (1.0.8's "custom" then becomes its width, Wide.)
   assert.deepEqual(migrated({ 'btrtabs.enable-border-radius': true, 'btrtabs.corners': '999px',
     'btrnewtab.zen-hover': true, 'btrnewtab.highlight': 'custom' }),
-  { 'btrtabs.corners': '999px', 'btrnewtab.highlight': 'custom' });
+  { 'btrtabs.corners': '999px', 'btrnewtab.highlight': 'wide' });
+  assert.deepEqual(migrated({ 'btrnewtab.zen-hover': true, 'btrnewtab.highlight': 'tabs' }), { 'btrnewtab.highlight': 'tabs' });
 });
 
 test('migration runs once: a second run changes nothing', () => {
@@ -470,7 +485,7 @@ test('migration never writes a corner size, so an immediate double load loses no
 // A Sine settings page as Sine builds it: each dropdown is a row whose id is the
 // preference name with dashes, holding a menulist with one menuitem per choice.
 function settingsPage(shown) {
-  const OPTIONS = { 'btrnewtab-highlight': { wide: 'Wide (Default)', tabs: "Tab Width, Zen's Corners", custom: 'Wide, Custom Corners', 'tabs-custom': 'Tab Width, Custom Corners' },
+  const OPTIONS = { 'btrnewtab-highlight': { wide: 'Wide (Default)', tabs: 'As Wide as Tabs' },
     'btrtabs-corners': { zen: "Zen's Default", '4px': 'Slightly Rounded (4 px)', custom: 'Custom Size' },
     'btrfolders-corners': { zen: "Zen's Default", '4px': 'Slightly Rounded (4 px)', custom: 'Custom Size' } };
   const element = attrs => ({ attrs, getAttribute: n => attrs[n], setAttribute: (n, v) => { attrs[n] = String(v); } });
@@ -493,13 +508,13 @@ test('an open Sine settings page shows the migrated choices, also after an immed
   const browserWindow = { document: { getElementById: () => null }, gBrowser: { browsers: [{ contentDocument: page.document }, { get contentDocument() { throw new Error('remote'); } }] } };
   const f = fixture({ Services: { prefs, wm: { getEnumerator: () => [browserWindow] } } });
   f.load(); f.load();
-  assert.deepEqual(page.shown(), { 'btrnewtab-highlight': ['tabs-custom', 'Tab Width, Custom Corners', 'tabs-custom'],
+  assert.deepEqual(page.shown(), { 'btrnewtab-highlight': ['tabs', 'As Wide as Tabs', 'tabs'],
     'btrtabs-corners': ['4px', 'Slightly Rounded (4 px)', '4px'], 'btrfolders-corners': ['zen', "Zen's Default", 'zen'] });
   // Nothing to move: the page is left alone.
-  const quiet = settingsPage({ 'btrnewtab-highlight': 'custom', 'btrtabs-corners': 'zen', 'btrfolders-corners': 'zen' });
-  const g = fixture({ Services: { prefs: userPrefs({ 'btrnewtab.highlight': 'custom' }), wm: { getEnumerator: () => [{ document: quiet.document }] } } });
+  const quiet = settingsPage({ 'btrnewtab-highlight': 'tabs', 'btrtabs-corners': 'zen', 'btrfolders-corners': 'zen' });
+  const g = fixture({ Services: { prefs: userPrefs({ 'btrnewtab.highlight': 'tabs' }), wm: { getEnumerator: () => [{ document: quiet.document }] } } });
   g.load();
-  assert.deepEqual(quiet.shown()['btrnewtab-highlight'], ['custom', 'Wide, Custom Corners', 'custom']);
+  assert.deepEqual(quiet.shown()['btrnewtab-highlight'], ['tabs', 'As Wide as Tabs', 'tabs']);
   for (const fn of [...f.unloads, ...g.unloads]) fn();
 });
 

@@ -1,6 +1,68 @@
 # Verification record
 
-## Current candidate: version 1.0.8
+## Current candidate: version 1.0.9
+
+### The + highlight follows Tab Corners (2026-12-08)
+
+Disposable Zen `1.25.1b` on Linux (Xvfb, Sine fork checkout), sidebar 280 px, 44
+staged local tabs (3 pinned) and a staged folder. Run with
+`tools/readme_screenshots.py corners`, `preview`, `migration`, `migration-108` and
+`tools/highlight_compare.py`.
+
+- `corners`: 38 PASS, no FAIL. For every Tab Corners choice (Zen's Default, 0, 4, 8, 999 px,
+  Custom 6 px) and both widths, kept in view and not, the + button's computed corner
+  equals the selected tab's (Zen's Default: 14 px, Zen's `--border-radius-medium`).
+  Kept in view, Wide spans x 4-276 and As Wide as Tabs x 9-271 (the tab's box); not
+  kept in view the button keeps Zen's x 11-269 with either choice.
+- `preview`: 20 PASS, no FAIL (including the folder fill and icon checks). The preview's button, tab and folder match the real sidebar
+  (offset, size, all four corners) in seven combinations, including uneven custom
+  corners kept in view and not; colours equal in light and dark. New Tab Button
+  Highlight is shown on opening while kept in view, hidden when Keep in View is
+  turned off, shown again when it is turned on; loading twice leaves one preview,
+  unloading removes it and leaves the rows as their conditions give.
+- `migration` (1.0.7 settings with Sine's defaults written first): Zen-style
+  highlight became As Wide as Tabs, the + corner 18 px like the custom 18 px tabs,
+  the unused 23 px button size kept, old checkboxes cleared. PASS.
+- `migration-108` (1.0.8 Tab Width, Custom Corners 12 px, tabs Rounded 8 px, at
+  startup): As Wide as Tabs, + corner 8 px like the tabs, same left edge, the 12 px
+  size kept in prefs. PASS.
+- `highlight_compare.py` (1.0.8 from `main` against this checkout, the script loaded
+  again after each 1.0.8 setting so the migration runs): 18 combinations, light and
+  dark. 3 look the same (Wide with Rounded 8 px tabs, Tab Width with Zen's Default
+  tabs, not kept in view with Zen's Default tabs); in the other 15 only the + corner
+  changed, to the tab's corner. The width never changed.
+- Unit: 15 Python tests, 26 Node tests.
+
+### Review fixes: without Sine's JavaScript, and % sizes (2026-12-09)
+
+Same setup. `corners` 38 PASS, `preview` 20 PASS, `migration` PASS, `migration-108`
+PASS again after the CSS change.
+
+- `no-js` (Sine's JavaScript off, so nothing is moved): 13 PASS. Kept in view, 1.0.8's
+  Tab Width, Custom Corners and Tab Width, Zen's Corners keep the tabs' width (x 9-271),
+  Wide, Custom Corners stays wide (x 4-276); 1.0.7's Zen-style highlight keeps the
+  tabs' width, also with Sine's Wide default stored in the new menu; in every case the
+  + has the tabs' corners, including tabs still rounded by 1.0.7's checkbox (18 px).
+  Not kept in view, the + has the tabs' corners in all six cases. The same check on
+  the earlier 1.0.9 CSS (`d4f2db8`) gave 6 FAIL: Tab Width, Custom Corners and the
+  Zen-style highlight went wide, and with 1.0.7's checkboxes the + had 8 px or 0 px
+  corners next to 18 px tabs.
+- `percent` (Custom Size `40% / 8px`): tab 104.8 x 8 px on a 262 px box; As Wide as
+  Tabs + the same; Wide + 108.8 x 8 px on its 272 px box. Not kept in view the button
+  is 258 px wide, so the same size gives it 103.2 px (computed, not measured). Large radii scaled to fit can
+  differ too. The README says the curve can differ slightly; it does not promise an
+  exact match.
+- Known limit, documented in the README, not fixed: without Sine's JavaScript, a
+  profile with both 1.0.7's Zen-style highlight still on (`btrnewtab.zen-hover`) and a
+  Wide chosen in 1.0.8 gets the tabs' width, because Sine stores `wide` both for the
+  default and for a chosen Wide and the stylesheet can't tell them apart (the script's
+  migration, when it runs, gives As Wide as Tabs in the same case). Needs Sine's
+  scripts off plus settings from both versions. Fix for the user: set
+  `btrnewtab.zen-hover` to `false` in `about:config`. The `no-js` case "1.0.7
+  Zen-style highlight (Sine's defaults in the new menus)" is this stored state.
+- Unit: 15 Python tests, 26 Node tests.
+
+## Version 1.0.8
 
 ### One control per thing, settings preview, migration (2026-12-08)
 

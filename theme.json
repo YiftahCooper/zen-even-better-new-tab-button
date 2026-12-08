@@ -1,7 +1,7 @@
 {
   "id": "7f126d94-71d0-4c21-9de6-64f933edf185",
   "name": "Even Better New Tab Button",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Keeps Zen's New Tab button visible while vertical tabs scroll",
   "author": "themaster5209",
   "homepage": "https://github.com/YiftahCooper/zen-even-better-new-tab-button",
@@ -22,5 +22,5 @@
   "supportsUnload": true,
   "fork": ["zen"],
   "createdAt": "2025-08-12",
-  "updatedAt": "2026-12-08T11:44:27Z"
+  "updatedAt": "2026-12-08T22:47:43Z"
 }

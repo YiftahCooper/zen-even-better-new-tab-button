@@ -4,6 +4,11 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 """Does anyone's sidebar change when 1.0.7 settings are upgraded to 1.0.8?
 
+Written for 1.0.8 and kept as its record. Since 1.0.9 the + button's corners follow
+Tab Corners on purpose, so run against 1.0.9 its button rows differ wherever the
+button's corners differed from the tabs'; tools/highlight_compare.py compares
+1.0.8 and 1.0.9 instead.
+
 Runs a disposable Zen twice, one at a time:
   1. with 1.0.7 (the `main` branch, extracted with git archive into
      .backup-scratch/ntb-1.0.7) and each combination of the old settings,
