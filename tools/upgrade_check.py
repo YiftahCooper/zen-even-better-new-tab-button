@@ -14,6 +14,12 @@ Runs a disposable Zen twice, one at a time:
      the migration; then the same measurements, and once more after a second
      load. Every measurement must equal 1.0.7's.
 
+Both runs give Zen's own corners values no setting of the mod uses: 11px for
+Zen's rounder corners (--border-radius-medium) and 5px for Zen's own button in
+its normal place (the same variable, set on that button only; zen-tabs.css draws
+it with that, so the mod's own rules still win). A choice that forced any other
+value on the button, where 1.0.7 left Zen's, then shows up as a difference.
+
   ZENSHOT_DISPLAY=127.0.0.1:94 python3 tools/upgrade_check.py [ref]
 
 Uses the helpers of readme_screenshots.py; prints PASS or FAIL per combination.
@@ -35,6 +41,16 @@ from zenshot import Screen  # noqa: E402  (readme_screenshots puts TOOLS on sys.
 
 REPO = rs.REPO
 MOD_ID = '7f126d94-71d0-4c21-9de6-64f933edf185'
+# Zen's own corners, changed to values the mod never uses (see the docstring).
+ZEN_LOOK = r'''
+  const s = document.createElement('style');
+  s.textContent = `#navigator-toolbox { --border-radius-medium: 11px !important; }
+    #tabs-newtab-button.toolbarbutton-1 { --border-radius-medium: 5px !important; }`;
+  document.documentElement.appendChild(s); await sleep(500);
+  const visible = e => e && e.getBoundingClientRect().width > 0;
+  const own = [...document.querySelectorAll('#tabs-newtab-button')];
+  return {medium: getComputedStyle(T.button()).getPropertyValue('--border-radius-medium').trim(),
+          ownButton: own.map(b => getComputedStyle(b).borderTopLeftRadius)};'''
 SIZES = {'btrnewtab.border-radius': '12px', 'btrtabs.border-radius': '8px', 'btrfolders.border-radius': '8px'}
 LEGACY = ['btrnewtab.enable-border-radius', 'btrnewtab.zen-hover',
           'btrtabs.enable-border-radius', 'btrfolders.enable-border-radius']
@@ -125,6 +141,9 @@ def run(mod_dir, label, measure_all):
             js('T.base = arguments[0]; window.moveTo(0, 0); window.resizeTo(1280, 800); await sleep(800); return true;', base)
             js(rs.SETUP)
             js(rs.FOLDER, False)
+            look = js(ZEN_LOOK)
+            ok = look['medium'] == '11px' and '5px' in look['ownButton']
+            print(('PASS ' if ok else 'FAIL ') + f"{label}: Zen's corners set to 11px and its own button to 5px", look, flush=True)
             return measure_all(js)
     finally:
         srv.shutdown()

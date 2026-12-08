@@ -53,19 +53,20 @@ The grey shape behind the + when you point at it. **New Tab Button Highlight** h
 four choices:
 
 - **Wide** (the default): wider than the tab highlights, with gently rounded corners.
-- **Like the Tabs Below It:** as wide as the tab highlights and as round as your tabs
-  (Zen's own corners, or your **Tab Corners** choice).
+- **Tab Width, Zen's Corners:** as wide as the tab highlights, with the rounder corners
+  of Zen's own button.
 - **Wide, Custom Corners:** wide, with corners of the size you type in **New Tab
   Button Corner Size** (for example `12px`; blank or invalid sizes give 8px).
 - **Tab Width, Custom Corners:** as wide as the tab highlights, with corners of the
-  size you type.
+  size you type. To match tabs you made rounder or squarer, type the same size as
+  your tabs.
 
-With **Keep the New Tab Button in View** off, the button keeps Zen's own width, close
-to the tabs', and only its corners change.
+With **Keep the New Tab Button in View** off, the button keeps Zen's own width and
+corners; only the two Custom Corners choices change its corners.
 
-![Two copies of the same sidebar with the pointer on the + button. Left: Wide, a grey highlight with gently rounded corners that reaches further out than the tabs below. Right: Like the Tabs Below It, a highlight exactly as wide as the tab highlights below it, with rounder corners.](assets/hover-highlight.png)
+![Two copies of the same sidebar with the pointer on the + button. Left: Wide, a grey highlight with gently rounded corners that reaches further out than the tabs below. Right: Tab Width, Zen's Corners, a highlight exactly as wide as the tab highlights below it, with rounder corners.](assets/hover-highlight.png)
 
-*Left: **Wide**. Right: **Like the Tabs Below It**.*
+*Left: **Wide**. Right: **Tab Width, Zen's Corners**.*
 
 The button always shrinks a little while you press it. **Turn the Plus When Clicked**
 (on by default) also turns the + a quarter turn. The button shows only the +, without
@@ -80,10 +81,10 @@ the words "New Tab".
 look. Any choice but Zen's default for folders also moves the folder icon and name
 slightly inwards.
 
-![Two copies of the same sidebar, with the pointer on the + button. Left: the defaults, slightly rounded corners on the highlight and the selected tab. Right: Tab Corners set to Fully Rounded and the highlight set to Like the Tabs Below It: the selected tab and the + highlight both have round ends.](assets/roundness.png)
+![Two copies of the same sidebar, with the pointer on the + button. Left: the defaults, slightly rounded corners on the highlight and the selected tab. Right: Tab Corners set to Fully Rounded and the highlight set to Tab Width, Custom Corners with the size 999px: the selected tab and the + highlight both have round ends.](assets/roundness.png)
 
-*Left: the defaults. Right: **Tab Corners** set to **Fully Rounded**, with the
-highlight **Like the Tabs Below It**.*
+*Left: the defaults. Right: **Tab Corners** set to **Fully Rounded**, and the
+highlight **Tab Width, Custom Corners** with the size `999px`.*
 
 ### A live preview in the settings
 
@@ -99,7 +100,7 @@ you change a setting, so you can try the choices before closing the window.
 | --- | --- | --- |
 | *New Tab Button* | | |
 | Keep the New Tab Button in View | On | Keeps the + above your ordinary tabs while they scroll. [More](#the--button-stays-in-view) |
-| New Tab Button Highlight | Wide | Wide, Like the Tabs Below It, Wide, Custom Corners or Tab Width, Custom Corners. [More](#the-buttons-highlight) |
+| New Tab Button Highlight | Wide | Wide, Tab Width, Zen's Corners, Wide, Custom Corners or Tab Width, Custom Corners. [More](#the-buttons-highlight) |
 | New Tab Button Corner Size | 8px | Shown for the two Custom Corners choices. |
 | Turn the Plus When Clicked | On | The + turns a quarter turn while you hold the button down. |
 | *Tabs and Folders* | | |

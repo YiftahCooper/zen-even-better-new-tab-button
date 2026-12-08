@@ -161,16 +161,10 @@ zen-folder .tab-group-label {
 }
 
 /* New Tab Button Highlight, for the button in its normal place (Keep the New Tab
-   Button in View off). There it already has Zen's width, close to the tabs', so
-   "Like the Tabs Below It" only takes the tabs' corners. The kept-in-view button
-   has its own rules further down. "Tab Width, Custom Corners" is then the same
-   as "Wide, Custom Corners". */
-@media (-moz-pref("btrnewtab.highlight", "tabs")) {
-    #tabs-newtab-button.toolbarbutton-1 {
-        border-radius: var(--btrntb-tab-radius, var(--border-radius-medium, 14px)) !important;
-    }
-}
-
+   Button in View off). There it already has Zen's own width and corners, so
+   "Tab Width, Zen's Corners" changes nothing and both Custom Corners choices
+   only change the corners, as in 1.0.7. The kept-in-view button has its own
+   rules further down. */
 @media (-moz-pref("btrnewtab.highlight", "custom")) or (-moz-pref("btrnewtab.highlight", "tabs-custom")) {
     #tabs-newtab-button.toolbarbutton-1 {
         --btrnewtab-checked-radius: var(--btrnewtab-border-radius);
@@ -250,13 +244,13 @@ zen-folder .tab-group-label {
         transform: scale(0.95) !important;
     }
 
-    /* New Tab Button Highlight "Like the Tabs Below It": as wide as the tab
-       highlights and as round as the tabs (Tab Corners, or Zen's own corners).
-       "Tab Width, Custom Corners": as wide as the tab highlights, with the size
-       box's corners (next rule). */
+    /* New Tab Button Highlight "Tab Width, Zen's Corners": as wide as the tab
+       highlights, with the corners of Zen's own button (1.0.7's narrower, rounder
+       highlight). "Tab Width, Custom Corners": as wide as the tab highlights,
+       with the size box's corners (next rule). */
     @media (-moz-pref("btrnewtab.highlight", "tabs")) {
         #vertical-tabs-newtab-button.toolbarbutton-1 {
-            border-radius: var(--btrntb-tab-radius, var(--border-radius-medium, 14px)) !important;
+            border-radius: var(--border-radius-medium, 14px) !important;
         }
     }
 

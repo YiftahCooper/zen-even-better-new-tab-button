@@ -12,12 +12,12 @@
   {
     "type": "dropdown",
     "property": "btrnewtab.highlight",
-    "label": "New Tab Button Highlight\nThe grey shape behind the + when you point at it. With Keep in View off, the button keeps Zen's own width.",
+    "label": "New Tab Button Highlight\nThe grey shape behind the + when you point at it. With Keep in View off, only the two Custom Corners choices change it.",
     "placeholder": false,
     "defaultValue": "wide",
     "options": [
       { "value": "wide", "label": "Wide (Default)" },
-      { "value": "tabs", "label": "Like the Tabs Below It" },
+      { "value": "tabs", "label": "Tab Width, Zen's Corners" },
       { "value": "custom", "label": "Wide, Custom Corners" },
       { "value": "tabs-custom", "label": "Tab Width, Custom Corners" }
     ]

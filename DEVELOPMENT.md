@@ -19,12 +19,13 @@ button, `tabs-custom`). `migrateSettings()` in `newtab-layout.uc.mjs` moves old 
 once and clears the old checkboxes, which leaves upstream's rules that key on them
 idle. The old checkboxes decide: Sine writes each dropdown's default when it builds
 its settings page, possibly before the first run, so a dropdown holding its default
-is overwritten; one holding anything else was set by the user and is kept. When it
-writes a size (`btrnewtab.border-radius: 14px`, for the Zen-style highlight with
-custom tab corners), it waits for `SineAPI` (defined after mod scripts run) and calls
-`SineAPI.manager.rebuildMods(false, false)`, as Sine's page does after a change, so
-the size variable is current without a restart. The upstream CSS
-is untouched; the new rules live in the extension.
+is overwritten; one holding anything else was set by the user and is kept. Each of
+the four 1.0.7 button combinations has a `btrnewtab.highlight` value whose rules are
+1.0.7's (`tabs` is `zen-hover`'s rule word for word, and does nothing when the
+button is not kept in view), so the migration never writes a size pref: dormant
+sizes survive, and Sine's size variables, built before mod scripts run, stay
+current without a refresh, however often the script loads. The upstream CSS is
+untouched; the new rules live in the extension.
 
 The small JavaScript module supplies a Gecko shadow-slot sizing rule and
 keyboard/drag-edge scrolling support. Its behavior is enabled only for vertical

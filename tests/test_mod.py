@@ -160,7 +160,7 @@ class UpstreamPreservationTests(unittest.TestCase):
             if p["type"] != "separator":
                 self.assertIn("\n", p["label"], "every setting has a description line")
 
-    def test_highlight_like_the_tabs_follows_tab_corners(self):
+    def test_highlight_tab_width_keeps_zens_corners_as_in_1_0_7(self):
         css = CSS_PATH.read_text(encoding="utf-8")
         _upstream, _sep, extension = css.partition(EXTENSION_DELIMITER)
         self.assertNotIn("btrnewtab.zen-hover", extension)
@@ -169,8 +169,13 @@ class UpstreamPreservationTests(unittest.TestCase):
                                extension.index('@media (-moz-pref("btrnewtab.sticky"))'))
         width = extension.index('@media (-moz-pref("btrnewtab.highlight", "tabs")) or (-moz-pref("btrnewtab.highlight", "tabs-custom"))', tabs)
         custom = extension.index('@media (-moz-pref("btrnewtab.highlight", "custom")) or (-moz-pref("btrnewtab.highlight", "tabs-custom"))', width)
-        self.assertIn("border-radius: var(--btrntb-tab-radius, var(--border-radius-medium, 14px)) !important", extension[tabs:width])
-        # The tab width is shared by "Like the Tabs" and "Tab Width, Custom Corners".
+        # 1.0.7's zen-hover rule, word for word: Zen's corners, not the tabs'.
+        self.assertIn("border-radius: var(--border-radius-medium, 14px) !important", extension[tabs:width])
+        self.assertNotIn("--btrntb-tab-radius", extension[tabs:width])
+        # Not kept in view, "tabs" changes nothing (1.0.7's zen-hover did nothing there).
+        sticky = extension.index('@media (-moz-pref("btrnewtab.sticky"))')
+        self.assertNotIn('"btrnewtab.highlight", "tabs")', extension[:sticky])
+        # The tab width is shared by "Tab Width, Zen's Corners" and "Tab Width, Custom Corners".
         block = extension[width:custom]
         self.assertIn('[zen-sidebar-expanded="true"]', block)
         self.assertIn("margin-inline: calc(var(--zen-toolbox-padding, 5px) + 4px) !important", block)

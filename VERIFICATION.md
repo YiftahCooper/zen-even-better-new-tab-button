@@ -14,32 +14,37 @@ stated, sidebar 280 px, 44 staged local tabs (3 pinned) and a staged folder. Run
 - Tab Corners and Folder Corners: each of Zen's Default, 0, 4, 8, 999 px and Custom
   (6 px / 10 px typed) gave exactly that computed corner on a tab and on a folder
   row's `::before`. Essentials kept Zen's corners with Tab Corners on Square.
-- New Tab Button Highlight, kept in view: Wide 8 px at x 4-276; Like the Tabs Below
-  It 14 px at x 9-271 (the tab's box), and 4 px when Tab Corners is 4 px; Custom
-  Corners 12 px at x 4-276; Tab Width, Custom Corners 12 px at x 9-271. Not kept in
-  view (Zen's own button, x 11-269): Wide 14 px, Like the Tabs Below It 14 px and 4 px
-  with Tab Corners 4 px, width unchanged; both Custom Corners choices 12 px, width
-  unchanged.
+- New Tab Button Highlight, kept in view: Wide 8 px at x 4-276; Tab Width, Zen's
+  Corners 14 px (Zen's `--border-radius-medium`) at x 9-271 (the tab's box), still
+  14 px when Tab Corners is 4 px; Custom Corners 12 px at x 4-276; Tab Width, Custom
+  Corners 12 px at x 9-271. Not kept in view (Zen's own button, x 11-269): Wide and
+  Tab Width, Zen's Corners both Zen's own 14 px, also with Tab Corners 4 px; both
+  Custom Corners choices 12 px, width unchanged.
 - Settings preview against the real sidebar in seven combinations (defaults; tabs
-  999 px with Like the Tabs; folders 4 px with Custom Corners 12 px; tabs Custom
-  6 px; not kept in view with tabs 4 px and Like the Tabs; uneven corners, tabs
+  999 px with Tab Width, Zen's Corners; folders 4 px with Custom Corners 12 px; tabs
+  Custom 6 px; not kept in view with tabs 4 px and Tab Width, Zen's Corners; uneven corners, tabs
   `4px 12px`, folders `2px 14px 6px 0`, button Tab Width with `3px 10px`, kept in view
   and not): the drawn + button, tab and folder had the same left offset, width, height
   and all four corners as the real ones in every case. Colours (hover, selected tab,
   background, text) equal the real computed values in light and dark Zen; light-mode
   screen pixels match the sidebar's (233, 217 hover, 246/249/251 selected). The
   folder's fill and the position of its name equal the real folder's with the real
-  pointer on it, in light and dark. Zen's folder icon is not drawn. With no folder in
-  the sidebar the folder row is left out.
+  pointer on it, in light and dark. Zen's folder icon is drawn from the sidebar's own
+  SVG: same position and size (x 4, y 5, 28 x 28 in the row), and every SVG part has
+  the real part's computed fill, stroke, opacity, filter and transform, in light and
+  dark. With no folder in the sidebar the folder row is left out. Unloaded with
+  Tab Width, Custom Corners and Tab Corners Custom on, those two size boxes stayed
+  shown and the folder's stayed hidden (what their conditions give).
 - Sine bug found: with the size boxes conditioned on their dropdowns, Sine's dialog
   still showed all three on first opening (it runs the condition check before the
   row is on the page). With `settings-preview.uc.js` they are hidden at first and
   the Tab Corner Size box appears when Tab Corners is set to Custom Size.
 - Migration on a real startup with 1.0.7 prefs (tabs custom 18px, folders custom
-  4px, Zen-style highlight on) and the dropdown defaults Sine writes already set (as
-  if its page had been built first): Tab Corners Custom with 18px kept, Folder
-  Corners 4 px, highlight Tab Width, Custom Corners with 14px, old checkboxes cleared.
-  The tab drew 18 px; the button drew 14 px at the tab's width, as in 1.0.7.
+  4px, Zen-style highlight on, own button corners off with 23px typed) and the
+  dropdown defaults Sine writes already set (as if its page had been built first):
+  Tab Corners Custom with 18px kept, Folder Corners 4 px, highlight Tab Width, Zen's
+  Corners, the unused 23px kept, old checkboxes cleared. The tab drew 18 px; the
+  button drew Zen's 14 px at the tab's width, as in 1.0.7.
 - `tools/upgrade_check.py`: 20 combinations of 1.0.7 settings (own button corners,
   Zen-style highlight, kept in view, each on and off, with and without custom tab and
   folder corners, plus four tab/folder sizes including uneven ones), first in Zen
@@ -47,7 +52,11 @@ stated, sidebar 280 px, 44 staged local tabs (3 pinned) and a staged folder. Run
   three dropdown defaults) before each migration. Button box and corners, tab box
   and corners, folder `::before`/`::after` corners, folder icon and name positions
   and the folder's group corners were identical to 1.0.7 in all 20, and unchanged by
-  a second load of the script.
+  a second load of the script. Both runs set Zen's corners to values the mod never
+  uses (`--border-radius-medium` 11 px, and 5 px on Zen's own button in its normal
+  place), so a forced corner shows as a difference: the previous build (`0b118b3`,
+  which wrote 14px for the Zen-style highlight with custom tab corners) failed 2 of
+  the 20 this way (11 px and 5 px in 1.0.7, 14 px after).
 - The settings script loaded a second time into the same page leaves one preview and
   one style; unloading it removes both and the display it set on the size boxes.
 - `python -m unittest` (17) and the Node runtime tests (24, including every 1.0.7
