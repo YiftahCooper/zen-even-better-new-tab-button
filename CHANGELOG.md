@@ -4,6 +4,35 @@ Newest first. Test details for each version are in
 [VERIFICATION.md](VERIFICATION.md). The notes for 1.0.4 to 1.0.6 were moved here
 unchanged from the README in December 2026.
 
+## 1.0.8 (2026-12-08)
+
+- One control for each thing. **Tab Corners** and **Folder Corners** are dropdowns
+  (Zen's Default, Square, Slightly Rounded, Rounded, Fully Rounded, Custom Size) in
+  place of a checkbox and a size box each. **New Tab Button Highlight** (Wide, Like the
+  Tabs Below It, Custom Corners) replaces the New Tab roundness checkbox, its size box
+  and the Zen-style highlight checkbox, which all set the button's corners.
+- **Like the Tabs Below It** follows **Tab Corners**, so the button can match tabs you
+  made rounder or squarer. With the button not kept in view, it changes only the
+  corners (that button already has Zen's width).
+- A size box now shows only when its dropdown is on Custom. Sine shows every
+  conditional setting when its settings first open (it checks the condition before the
+  row is on the page); a small script on the settings page applies the condition.
+- A live preview at the top of the settings: the + button, the selected tab and a
+  folder, copied from your sidebar at real size and in your Zen colours, redrawn as
+  you change a setting.
+- Settings have descriptions and two groups, New Tab Button and Tabs and Folders.
+  Labels: **Keep the New Tab Button in View**, **Turn the Plus When Clicked**.
+- Your settings move over once, at startup: a custom size of 0, 4 or 8px becomes that
+  named choice, any other size becomes Custom with your size kept, and the old
+  checkboxes are cleared. The Zen-style highlight becomes **Like the Tabs Below It**;
+  your own button corners become **Custom Corners** (wide, even if the Zen-style
+  highlight was also on).
+- README reorganised: features first, Install at the end.
+- The original author's stylesheet is unchanged. Its rules keyed to the old
+  checkboxes stay in the file and are idle once those are cleared. Without Sine's
+  JavaScript setting nothing is moved; old roundness settings keep working from
+  `about:config`.
+
 ## 1.0.7 (2026-12-07)
 
 - New setting **Use Zen's Narrower, Rounder Highlight on the New Tab Button**

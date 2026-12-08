@@ -122,6 +122,61 @@ zen-folder .tab-group-label {
     initial-value: 8px;
 }
 
+/* Corners (1.0.8). One dropdown each for tabs and folders, and the New Tab Button
+   Highlight dropdown, replace the original checkbox-and-size pairs. The original
+   rules above key on the old *.enable-border-radius checkboxes, which the script
+   migrates to these dropdowns once and then clears, so those rules stay idle.
+   "custom" uses the size box (Sine's --btr*-border-radius variable). */
+@media (-moz-pref("btrtabs.corners", "0px")) { :root { --btrntb-tab-radius: 0px; } }
+@media (-moz-pref("btrtabs.corners", "4px")) { :root { --btrntb-tab-radius: 4px; } }
+@media (-moz-pref("btrtabs.corners", "8px")) { :root { --btrntb-tab-radius: 8px; } }
+@media (-moz-pref("btrtabs.corners", "999px")) { :root { --btrntb-tab-radius: 999px; } }
+@media (-moz-pref("btrtabs.corners", "custom")) { :root { --btrntb-tab-radius: var(--btrtabs-border-radius, 8px); } }
+@media (-moz-pref("btrfolders.corners", "0px")) { :root { --btrntb-folder-radius: 0px; } }
+@media (-moz-pref("btrfolders.corners", "4px")) { :root { --btrntb-folder-radius: 4px; } }
+@media (-moz-pref("btrfolders.corners", "8px")) { :root { --btrntb-folder-radius: 8px; } }
+@media (-moz-pref("btrfolders.corners", "999px")) { :root { --btrntb-folder-radius: 999px; } }
+@media (-moz-pref("btrfolders.corners", "custom")) { :root { --btrntb-folder-radius: var(--btrfolders-border-radius, 8px); } }
+
+@media (-moz-pref("btrtabs.corners", "0px")) or (-moz-pref("btrtabs.corners", "4px")) or
+       (-moz-pref("btrtabs.corners", "8px")) or (-moz-pref("btrtabs.corners", "999px")) or
+       (-moz-pref("btrtabs.corners", "custom")) {
+    .tabbrowser-tab:not(.zen-essentials-container .tabbrowser-tab) .tab-background,
+    .tab-group-container {
+        border-radius: var(--btrntb-tab-radius) !important;
+    }
+}
+
+@media (-moz-pref("btrfolders.corners", "0px")) or (-moz-pref("btrfolders.corners", "4px")) or
+       (-moz-pref("btrfolders.corners", "8px")) or (-moz-pref("btrfolders.corners", "999px")) or
+       (-moz-pref("btrfolders.corners", "custom")) {
+    zen-folder > .tab-group-label-container::before,
+    zen-folder > .tab-group-label-container::after {
+        border-radius: var(--btrntb-folder-radius) !important;
+    }
+    zen-folder .tab-group-folder-icon,
+    zen-folder .tab-group-label {
+        margin-inline-start: 4px !important;
+    }
+}
+
+/* New Tab Button Highlight, for the button in its normal place (Keep the New Tab
+   Button in View off). There it already has Zen's width, close to the tabs', so
+   "Like the Tabs Below It" only takes the tabs' corners. The kept-in-view button
+   has its own rules further down. */
+@media (-moz-pref("btrnewtab.highlight", "tabs")) {
+    #tabs-newtab-button.toolbarbutton-1 {
+        border-radius: var(--btrntb-tab-radius, var(--border-radius-medium, 14px)) !important;
+    }
+}
+
+@media (-moz-pref("btrnewtab.highlight", "custom")) {
+    #tabs-newtab-button.toolbarbutton-1 {
+        --btrnewtab-checked-radius: var(--btrnewtab-border-radius);
+        border-radius: var(--btrnewtab-checked-radius) !important;
+    }
+}
+
 @media (-moz-pref("btrnewtab.sticky")) {
     #tabbrowser-tabs {
         --btrnewtab-button-block-margin:
@@ -194,11 +249,11 @@ zen-folder .tab-group-label {
         transform: scale(0.95) !important;
     }
 
-    /* Optional: the narrower, rounder highlight of Zen's own button, lined up with
-       the tab highlights below it. Custom roundness (next rule) still wins. */
-    @media (-moz-pref("btrnewtab.zen-hover")) {
+    /* New Tab Button Highlight "Like the Tabs Below It": as wide as the tab
+       highlights and as round as the tabs (Tab Corners, or Zen's own corners). */
+    @media (-moz-pref("btrnewtab.highlight", "tabs")) {
         #vertical-tabs-newtab-button.toolbarbutton-1 {
-            border-radius: var(--border-radius-medium, 14px) !important;
+            border-radius: var(--btrntb-tab-radius, var(--border-radius-medium, 14px)) !important;
         }
 
         :root[zen-sidebar-expanded="true"] #vertical-tabs-newtab-button.toolbarbutton-1 {
@@ -206,7 +261,7 @@ zen-folder .tab-group-label {
         }
     }
 
-    @media (-moz-pref("btrnewtab.enable-border-radius")) {
+    @media (-moz-pref("btrnewtab.highlight", "custom")) {
         #vertical-tabs-newtab-button.toolbarbutton-1 {
             --btrnewtab-checked-radius: var(--btrnewtab-border-radius);
             border-radius: var(--btrnewtab-checked-radius) !important;

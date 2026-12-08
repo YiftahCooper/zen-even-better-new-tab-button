@@ -1,88 +1,94 @@
 [
   {
-    "type": "checkbox",
-    "property": "btrnewtab.plusanim",
-    "label": "Animate the Plus Icon on Click",
-    "defaultValue": true
-  },
-  {
-    "type": "checkbox",
-    "property": "btrnewtab.enable-border-radius",
-    "label": "Enable Custom Roundness for the New Tab Button",
-    "defaultValue": false
-  },
-  {
-    "type": "string",
-    "property": "btrnewtab.border-radius",
-    "defaultValue": "8px",
-    "label": "Customise How Round the New Tab Button Is (Default 8px)",
-    "conditions": [
-      {
-        "if": {
-          "property": "btrnewtab.enable-border-radius",
-          "value": true
-        }
-      }
-    ]
-  },
-  {
-    "type": "checkbox",
-    "property": "btrtabs.enable-border-radius",
-    "label": "Enable Custom Roundness for Tabs",
-    "defaultValue": false
-  },
-   {
-    "type": "string",
-    "property": "btrtabs.border-radius",
-    "defaultValue": "8px",
-    "label": "Customise How Round Tabs Are (Default 8px)",
-    "conditions": [
-      {
-        "if": {
-          "property": "btrtabs.enable-border-radius",
-          "value": true
-        }
-      }
-    ]
-  },
-  {
-    "type": "checkbox",
-    "property": "btrfolders.enable-border-radius",
-    "label": "Enable Custom Roundness for Folders",
-    "defaultValue": false
-  },
-   {
-    "type": "string",
-    "property": "btrfolders.border-radius",
-    "defaultValue": "8px",
-    "label": "Customise How Round Folders Are (Default 8px)",
-    "conditions": [
-      {
-        "if": {
-          "property": "btrfolders.enable-border-radius",
-          "value": true
-        }
-      }
-    ]
+    "type": "separator",
+    "label": "New Tab Button"
   },
   {
     "type": "checkbox",
     "property": "btrnewtab.sticky",
-    "label": "Keep the New Tab Button Visible While Tabs Scroll",
+    "label": "Keep the New Tab Button in View\nThe + button stays above your ordinary tabs while they scroll. Off: it scrolls away with them.",
     "defaultValue": true
   },
   {
-    "type": "checkbox",
-    "property": "btrnewtab.zen-hover",
-    "label": "Use Zen's Narrower, Rounder Highlight on the New Tab Button",
-    "defaultValue": false,
+    "type": "dropdown",
+    "property": "btrnewtab.highlight",
+    "label": "New Tab Button Highlight\nThe grey shape behind the + when you point at it. With Keep in View off, the button keeps Zen's own width.",
+    "placeholder": false,
+    "defaultValue": "wide",
+    "options": [
+      { "value": "wide", "label": "Wide (Default)" },
+      { "value": "tabs", "label": "Like the Tabs Below It" },
+      { "value": "custom", "label": "Custom Corners" }
+    ]
+  },
+  {
+    "type": "string",
+    "property": "btrnewtab.border-radius",
+    "label": "New Tab Button Corner Size\nA size such as 8px or 12px. Blank or invalid sizes use 8px.",
+    "defaultValue": "8px",
+    "placeholder": "8px",
     "conditions": [
-      {
-        "if": {
-          "property": "btrnewtab.sticky",
-          "value": true
-        }
-      }
+      { "if": { "property": "btrnewtab.highlight", "value": "custom" } }
+    ]
+  },
+  {
+    "type": "checkbox",
+    "property": "btrnewtab.plusanim",
+    "label": "Turn the Plus When Clicked\nThe + turns a quarter turn while you hold the button down.",
+    "defaultValue": true
+  },
+  {
+    "type": "separator",
+    "label": "Tabs and Folders"
+  },
+  {
+    "type": "dropdown",
+    "property": "btrtabs.corners",
+    "label": "Tab Corners\nHow round tabs are. Essentials keep Zen's look.",
+    "placeholder": false,
+    "defaultValue": "zen",
+    "options": [
+      { "value": "zen", "label": "Zen's Default" },
+      { "value": "0px", "label": "Square" },
+      { "value": "4px", "label": "Slightly Rounded (4 px)" },
+      { "value": "8px", "label": "Rounded (8 px)" },
+      { "value": "999px", "label": "Fully Rounded" },
+      { "value": "custom", "label": "Custom Size" }
+    ]
+  },
+  {
+    "type": "string",
+    "property": "btrtabs.border-radius",
+    "label": "Tab Corner Size\nA size such as 6px or 12px.",
+    "defaultValue": "8px",
+    "placeholder": "8px",
+    "conditions": [
+      { "if": { "property": "btrtabs.corners", "value": "custom" } }
+    ]
+  },
+  {
+    "type": "dropdown",
+    "property": "btrfolders.corners",
+    "label": "Folder Corners\nHow round folder rows are. Any choice but Zen's default also moves the folder icon and name slightly inwards.",
+    "placeholder": false,
+    "defaultValue": "zen",
+    "options": [
+      { "value": "zen", "label": "Zen's Default" },
+      { "value": "0px", "label": "Square" },
+      { "value": "4px", "label": "Slightly Rounded (4 px)" },
+      { "value": "8px", "label": "Rounded (8 px)" },
+      { "value": "999px", "label": "Fully Rounded" },
+      { "value": "custom", "label": "Custom Size" }
+    ]
+  },
+  {
+    "type": "string",
+    "property": "btrfolders.border-radius",
+    "label": "Folder Corner Size\nA size such as 6px or 12px.",
+    "defaultValue": "8px",
+    "placeholder": "8px",
+    "conditions": [
+      { "if": { "property": "btrfolders.corners", "value": "custom" } }
     ]
   }
 ]

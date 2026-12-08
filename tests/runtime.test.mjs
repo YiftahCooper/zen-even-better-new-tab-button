@@ -11,7 +11,7 @@ const sharedKey = '__zenSectionScrollRepair';
 const query = '(-moz-pref("zen.tabs.vertical")) and (-moz-pref("btrnewtab.sticky")) and (-moz-pref("zen.view.show-newtab-button-top"))';
 
 function fixture({ sine = true, startupPromise = Promise.resolve(), legacyStartup = false,
-  buttonTop = 100, normalTop = 258, buttonHeight = 36, marginEnd = '2px' } = {}) {
+  buttonTop = 100, normalTop = 258, buttonHeight = 36, marginEnd = '2px', Services } = {}) {
   const styles = new Set(), listeners = new Map(), frames = new Map(), unloads = [];
   const prefs = new Map(['zen.tabs.vertical', 'btrnewtab.sticky',
     'zen.view.show-newtab-button-top'].map(p => [p, true]));
@@ -60,7 +60,7 @@ function fixture({ sine = true, startupPromise = Promise.resolve(), legacyStartu
     documentElement: { appendChild(element) { styles.add(element); } },
   };
   const gBrowser = { selectedTab: null };
-  const context = vm.createContext({ window, document, gBrowser,
+  const context = vm.createContext({ window, document, gBrowser, Services, console,
     getComputedStyle(element) {
       assert.equal(element, button);
       return { position: 'absolute', positionAnchor: '--btrnewtab-active-normal', marginBlockEnd: marginEnd };
@@ -337,4 +337,67 @@ test('a second version 2 copy joins instead of replacing', () => {
   const f = fixture(); f.load(); const shared = f.window[sharedKey];
   const peer = {}; shared.owners.set(peer, { matches: true });
   f.load(); assert.equal(f.window[sharedKey], shared);
+});
+
+// A stand-in for Services.prefs: only user values, as Sine leaves them.
+function userPrefs(values = {}) {
+  const store = new Map(Object.entries(values));
+  return {
+    store,
+    prefHasUserValue: name => store.has(name),
+    getBoolPref: (name, fallback) => store.has(name) ? store.get(name) : fallback,
+    getStringPref: (name, fallback) => store.has(name) ? store.get(name) : fallback,
+    setStringPref: (name, value) => { store.set(name, value); },
+    clearUserPref: name => { store.delete(name); },
+  };
+}
+
+function migrated(values) {
+  const prefs = userPrefs(values);
+  fixture({ Services: { prefs } }).load();
+  return Object.fromEntries(prefs.store);
+}
+
+test('1.0.8 migration moves old roundness and highlight choices to the dropdowns', () => {
+  assert.deepEqual(migrated({}), {});
+  // Untouched checkboxes (off by default): nothing to move; size boxes stay.
+  assert.deepEqual(migrated({ 'btrtabs.border-radius': '8px' }), { 'btrtabs.border-radius': '8px' });
+  // A size that matches a named choice becomes that choice; others become Custom.
+  assert.deepEqual(migrated({ 'btrtabs.enable-border-radius': true, 'btrtabs.border-radius': ' 4px ',
+    'btrfolders.enable-border-radius': true, 'btrfolders.border-radius': '18px' }),
+  { 'btrtabs.border-radius': ' 4px ', 'btrtabs.corners': '4px',
+    'btrfolders.border-radius': '18px', 'btrfolders.corners': 'custom' });
+  assert.deepEqual(migrated({ 'btrtabs.enable-border-radius': true }), { 'btrtabs.corners': '8px' });
+  assert.deepEqual(migrated({ 'btrfolders.enable-border-radius': true, 'btrfolders.border-radius': '0' }),
+    { 'btrfolders.border-radius': '0', 'btrfolders.corners': '0px' });
+  // A checkbox switched on and off again just goes.
+  assert.deepEqual(migrated({ 'btrtabs.enable-border-radius': false, 'btrnewtab.zen-hover': false }), {});
+  // New Tab button: own corners win over the Zen-style highlight, as they did.
+  assert.deepEqual(migrated({ 'btrnewtab.zen-hover': true }), { 'btrnewtab.highlight': 'tabs' });
+  assert.deepEqual(migrated({ 'btrnewtab.enable-border-radius': true, 'btrnewtab.border-radius': '12px' }),
+    { 'btrnewtab.border-radius': '12px', 'btrnewtab.highlight': 'custom' });
+  assert.deepEqual(migrated({ 'btrnewtab.enable-border-radius': true, 'btrnewtab.zen-hover': true }),
+    { 'btrnewtab.highlight': 'custom' });
+});
+
+test('migration keeps a dropdown already set and runs only once', () => {
+  assert.deepEqual(migrated({ 'btrtabs.enable-border-radius': true, 'btrtabs.corners': '999px',
+    'btrnewtab.zen-hover': true, 'btrnewtab.highlight': 'wide' }),
+  { 'btrtabs.corners': '999px', 'btrnewtab.highlight': 'wide' });
+  const prefs = userPrefs({ 'btrtabs.enable-border-radius': true, 'btrtabs.border-radius': '6px' });
+  const f = fixture({ Services: { prefs } }); f.load();
+  prefs.store.set('btrtabs.corners', 'zen');           // the user then picks Zen's Default
+  f.load();                                           // a second window or a Sine reload
+  assert.deepEqual(Object.fromEntries(prefs.store), { 'btrtabs.border-radius': '6px', 'btrtabs.corners': 'zen' });
+});
+
+test('a failing preference service does not stop the layout helper', () => {
+  const prefs = { prefHasUserValue() { throw new Error('boom'); } };
+  const errors = [], realError = console.error;
+  console.error = e => errors.push(e);
+  try {
+    const f = fixture({ Services: { prefs } }); f.load();
+    assert.equal(f.styles.size, 1);
+    assert.equal(errors.length, 1);
+  } finally { console.error = realError; }
 });

@@ -16,7 +16,11 @@ if it was copied there):
     ZENSHOT_TOOLS=<Zen-Mods>/development/tools \
         .backup-scratch/venv/bin/python tools/readme_screenshots.py [shot ...] [--full]
 
-With no shot names it captures all of them, in order. --full also saves each
+With no shot names it captures all of them, in order. Two names are checks, not
+pictures: "corners" sets every Tab Corners, Folder Corners and New Tab Button
+Highlight choice and prints PASS or FAIL against the real sidebar, and "migration"
+(run on its own) starts Zen with 1.0.7 settings and checks they moved to the
+1.0.8 dropdowns. --full also saves each
 uncropped screen to .backup-scratch/shots/ for checking crops. ZENSHOT_DISPLAY picks
 the private screen (default 127.0.0.1:95). Pictures are drawn at double resolution
 (scale 2), so crops are given in CSS pixels and saved twice as large.
@@ -256,8 +260,9 @@ RADII = '''const tab = gBrowser.selectedTab.querySelector('.tab-background');
 
 
 def roundness(s, js, full):
-    """Two crops side by side: the roundness settings off, then button and tabs at 18px.
-    The pointer rests on the + button so its (rounded) highlight shows."""
+    """Two crops side by side: the defaults, then Tab Corners "Fully Rounded" with the
+    New Tab Button Highlight "Like the Tabs Below It". The pointer rests on the +
+    button so its highlight shows."""
     js(FOLDER, True)
     js('gBrowser.selectedTab = T.tabs[3]; await sleep(300); T.pinned().scrollTop = 0; T.normal().scrollTop = 0; await sleep(500); return 1;')
     r = js('''const p = T.pinned().getBoundingClientRect(), n = T.normal().getBoundingClientRect();
@@ -267,20 +272,207 @@ def roundness(s, js, full):
     pointer([{'type': 'pointerMove', 'x': int(r['button'][0]), 'y': int(r['button'][1]), 'duration': 0}])
     js('await sleep(600); return 1;')
     a, b = SCRATCH / 'round-off.png', SCRATCH / 'round-on.png'
-    print('radius off', js(RADII), flush=True)
+    print('defaults', js(RADII), flush=True)
     s.grab(a, crop=crop)
-    js('''for (const k of ['btrnewtab', 'btrtabs']) {
-            Services.prefs.setStringPref(k + '.border-radius', '18px');
-            Services.prefs.setBoolPref(k + '.enable-border-radius', true); }
-          await T.rebuild(); await sleep(400); return 1;''')
-    print('radius on', js(RADII), flush=True)
+    js('''Services.prefs.setStringPref('btrtabs.corners', '999px');
+          Services.prefs.setStringPref('btrnewtab.highlight', 'tabs'); await sleep(800); return 1;''')
+    print('fully rounded, like the tabs', js(RADII), flush=True)
     s.grab(b, crop=crop)
     pointer([{'type': 'pointerMove', 'x': 700, 'y': 400, 'duration': 0}])
     if full:
         s.grab(SCRATCH / 'roundness-full.png')
-    js('''for (const k of ['btrnewtab', 'btrtabs', 'btrfolders']) Services.prefs.setBoolPref(k + '.enable-border-radius', false);
-          await T.rebuild(); return 1;''')
+    js('''for (const k of ['btrtabs.corners', 'btrnewtab.highlight']) Services.prefs.clearUserPref(k);
+          await sleep(500); return 1;''')
     side_by_side(a, b, OUT / 'roundness.png')
+
+
+# Every corner and highlight choice, measured on the real sidebar. Prints PASS or
+# FAIL per choice. Zen's own corners are read first, with every choice at its default.
+CORNERS = r'''
+  const P = Services.prefs, out = [];
+  const tabBg = () => T.tabs[3].querySelector('.tab-background');
+  const folder = () => document.querySelector('zen-folder > .tab-group-label-container');
+  const radius = (el, pseudo) => getComputedStyle(el, pseudo).borderTopLeftRadius;
+  const box = el => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; };
+  // Zen has a #tabs-newtab-button per workspace; only the active one is laid out.
+  const button = () => P.getBoolPref('btrnewtab.sticky') ? T.button()
+    : [...document.querySelectorAll('#tabs-newtab-button')].find(b => b.getBoundingClientRect().width);
+  const settle = () => sleep(250);
+  for (const k of ['btrtabs.corners', 'btrfolders.corners', 'btrnewtab.highlight']) P.clearUserPref(k);
+  await settle();
+  const zen = {tab: radius(tabBg()), folder: radius(folder(), '::before'), wide: radius(button()), wideBox: box(button())};
+  out.push(['Zen defaults', zen]);
+  P.setStringPref('btrtabs.border-radius', '6px'); P.setStringPref('btrfolders.border-radius', '10px');
+  await T.rebuild();
+  const want = {zen: null, '0px': '0px', '4px': '4px', '8px': '8px', '999px': '999px'};
+  for (const [kind, get, own] of [['btrtabs', () => radius(tabBg()), '6px'], ['btrfolders', () => radius(folder(), '::before'), '10px']]) {
+    for (const value of ['zen', '0px', '4px', '8px', '999px', 'custom']) {
+      P.setStringPref(kind + '.corners', value); await settle();
+      const expect = value === 'zen' ? (kind === 'btrtabs' ? zen.tab : zen.folder) : value === 'custom' ? own : want[value];
+      out.push([kind + '.corners=' + value, get() === expect, get(), expect]);
+    }
+    P.setStringPref(kind + '.corners', 'zen');
+  }
+  // Essentials keep Zen's look.
+  P.setStringPref('btrtabs.corners', '0px'); await settle();
+  const ess = document.querySelector('.zen-essentials-container .tabbrowser-tab .tab-background');
+  if (ess) out.push(['essentials untouched', radius(ess) !== '0px', radius(ess)]);
+  P.setStringPref('btrtabs.corners', 'zen');
+  P.setStringPref('btrnewtab.border-radius', '12px'); await T.rebuild();
+  for (const sticky of [true, false]) {
+    P.setBoolPref('btrnewtab.sticky', sticky); await sleep(800);
+    const tb = box(tabBg());
+    P.setStringPref('btrnewtab.highlight', 'wide'); await settle();
+    const wide = [radius(button()), box(button())];
+    P.setStringPref('btrnewtab.highlight', 'tabs'); await settle();
+    const like = [radius(button()), box(button())];
+    P.setStringPref('btrtabs.corners', '4px'); await settle();
+    const like4 = radius(button());
+    P.setStringPref('btrtabs.corners', 'zen');
+    P.setStringPref('btrnewtab.highlight', 'custom'); await settle();
+    const custom = [radius(button()), box(button())];
+    out.push([`sticky=${sticky} wide`, true, wide]);
+    // Kept in view: exactly the tab's width. In its normal place: Zen's own width, unchanged.
+    const width = sticky ? like[1][0] === tb[0] && like[1][1] === tb[1] : like[1][0] === wide[1][0] && like[1][1] === wide[1][1];
+    out.push([`sticky=${sticky} tabs: tab corners, ${sticky ? "the tab's width" : "Zen's width"}`, like[0] === zen.tab && width, like, tb]);
+    out.push([`sticky=${sticky} tabs follows Tab Corners 4px`, like4 === '4px', like4]);
+    out.push([`sticky=${sticky} custom 12px, wide`, custom[0] === '12px' && custom[1][0] === wide[1][0], custom]);
+  }
+  P.setBoolPref('btrnewtab.sticky', true);
+  for (const k of ['btrnewtab.highlight', 'btrnewtab.border-radius', 'btrtabs.border-radius', 'btrfolders.border-radius']) P.clearUserPref(k);
+  await T.rebuild();
+  return out;'''
+
+
+def corners(s, js, full):
+    js(FOLDER, True)
+    for row in js(CORNERS):
+        label, rest = row[0], row[1:]
+        if label == 'Zen defaults':
+            print('INFO', label, rest[0], flush=True)
+        else:
+            print(('PASS ' if rest[0] else 'FAIL ') + label, rest[1:], flush=True)
+
+
+OPEN_SETTINGS = r"""
+  let tab = gBrowser.tabs.find(t => t.linkedBrowser?.currentURI.spec.startsWith('about:preferences'));
+  if (!tab) {
+    tab = gBrowser.addTab('about:preferences#sineMods', {triggeringPrincipal: SP});
+    await until(() => tab.linkedBrowser.contentDocument?.querySelector('.sineItem .sineItemConfigureButton'), 15000); await sleep(1500);
+    tab.linkedBrowser.contentDocument.defaultView.gotoPref('paneSineMods'); await sleep(1500);
+  }
+  T.settingsTab = tab;
+  const doc = tab.linkedBrowser.contentDocument;
+  const item = [...doc.querySelectorAll('.sineItem')].find(i => i.textContent.includes('Even Better New Tab'));
+  const d = item.querySelector('dialog'); if (!d.open) item.querySelector('.sineItemConfigureButton').click();
+  await sleep(1000);
+  T.sdoc = doc; T.sdialog = d;
+  return true;"""
+
+# The settings preview against the real sidebar, for several settings, with the
+# settings page open in the selected tab (the sidebar stays laid out beside it).
+# "selected tab" in the sidebar is then the settings tab itself. Prints PASS or FAIL.
+PREVIEW = r"""
+  const P = Services.prefs, doc = T.sdoc, out = [];
+  const rel = (e, base) => { const r = e.getBoundingClientRect(), b = base.getBoundingClientRect();
+    return [Math.round(r.left - b.left), Math.round(r.width), Math.round(r.height)]; };
+  const strip = document.getElementById('tabbrowser-tabs');
+  const visible = e => e && e.getBoundingClientRect().width > 0;
+  const real = () => {
+    const button = [document.getElementById('vertical-tabs-newtab-button'), ...document.querySelectorAll('#tabs-newtab-button')].find(visible);
+    const tab = gBrowser.selectedTab.querySelector('.tab-background');
+    const label = [...document.querySelectorAll('zen-workspace[active="true"] zen-folder > .tab-group-label-container')].find(visible);
+    return [[rel(button, strip), getComputedStyle(button).borderTopLeftRadius],
+            [rel(tab, strip), getComputedStyle(tab).borderTopLeftRadius],
+            label ? [rel(label, strip), getComputedStyle(label, '::before').borderTopLeftRadius] : null].filter(Boolean);
+  };
+  const drawn = () => [...doc.querySelectorAll('#ebntb-preview .ebntb-shape')].map(s => [rel(s, s.parentNode), s.style.borderRadius]);
+  const rows = () => Object.fromEntries(['btrnewtab-border-radius', 'btrtabs-border-radius', 'btrfolders-border-radius']
+    .map(id => [id, doc.getElementById(id)?.style.display]));
+  out.push(['size boxes hidden at first', Object.values(rows()).every(v => v === 'none'), rows()]);
+  const cases = [
+    ['defaults', {}],
+    ['tabs 999px, highlight like the tabs', {'btrtabs.corners': '999px', 'btrnewtab.highlight': 'tabs'}],
+    ['folders 4px, highlight custom 12px', {'btrfolders.corners': '4px', 'btrnewtab.highlight': 'custom', 'btrnewtab.border-radius': '12px'}],
+    ['tabs custom 6px', {'btrtabs.corners': 'custom', 'btrtabs.border-radius': '6px'}],
+    ['keep in view off', {'btrnewtab.sticky': false, 'btrtabs.corners': '4px', 'btrnewtab.highlight': 'tabs'}],
+  ];
+  const reset = ['btrtabs.corners', 'btrfolders.corners', 'btrnewtab.highlight', 'btrnewtab.border-radius', 'btrtabs.border-radius'];
+  for (const [name, prefs] of cases) {
+    for (const k of reset) P.clearUserPref(k);
+    P.setBoolPref('btrnewtab.sticky', true);
+    for (const [k, v] of Object.entries(prefs)) typeof v === 'boolean' ? P.setBoolPref(k, v) : P.setStringPref(k, v);
+    if (Object.keys(prefs).some(k => k.endsWith('border-radius'))) await T.rebuild();
+    await sleep(1200);
+    const r = real(), p = drawn();
+    out.push([name, JSON.stringify(r) === JSON.stringify(p), r, p]);
+  }
+  P.setStringPref('btrtabs.corners', 'custom'); await sleep(300);
+  out.push(['Custom shows its size box', rows()['btrtabs-border-radius'] === 'flex', rows()]);
+  // Loaded a second time (as a Sine reload can do), then unloaded.
+  const w = doc.defaultView, count = () => [doc.querySelectorAll('#ebntb-preview').length, doc.querySelectorAll('#ebntb-settings-style').length];
+  Services.scriptloader.loadSubScript('chrome://sine/content/7f126d94-71d0-4c21-9de6-64f933edf185/settings-preview.uc.js', w);
+  await sleep(600);
+  out.push(['loaded twice: one preview, one style', JSON.stringify(count()) === '[1,1]', count()]);
+  w.__evenBetterNewTabSettings.stop();
+  out.push(['unloaded: nothing left', JSON.stringify(count()) === '[0,0]' && !w.__evenBetterNewTabSettings, count()]);
+  Services.scriptloader.loadSubScript('chrome://sine/content/7f126d94-71d0-4c21-9de6-64f933edf185/settings-preview.uc.js', w);
+  await sleep(600);
+  for (const k of reset) P.clearUserPref(k);
+  P.setBoolPref('btrnewtab.sticky', true); await T.rebuild(); await sleep(800);
+  return out;"""
+
+# The preview's colours next to the real ones (resolved the same way).
+PREVIEW_COLOURS = r"""const shapes = [...T.sdoc.querySelectorAll('#ebntb-preview .ebntb-shape')], cs = e => getComputedStyle(e);
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;width:0;height:0;background:var(--toolbarbutton-background-color-hover, var(--toolbarbutton-hover-background))';
+  document.getElementById('tabbrowser-tabs').appendChild(probe); const hover = cs(probe).backgroundColor; probe.remove();
+  const w = T.sdoc.defaultView, side = T.sdoc.querySelector('#ebntb-preview .ebntb-sidebar');
+  return {hover: [hover, w.getComputedStyle(shapes[0]).backgroundColor],
+          selected: [cs(gBrowser.selectedTab.querySelector('.tab-background')).backgroundColor, w.getComputedStyle(shapes[1]).backgroundColor],
+          behind: [getComputedStyle(document.getElementById('zen-browser-background'), '::after').backgroundColor, w.getComputedStyle(side).backgroundColor],
+          text: [cs(gBrowser.selectedTab).color, w.getComputedStyle(side).color]};"""
+
+PREVIEW_BOX = r"""const p = T.sdoc.getElementById('ebntb-preview').getBoundingClientRect(), w = T.sdoc.defaultView;
+  return {x: w.mozInnerScreenX + p.left, y: w.mozInnerScreenY + p.top, w: p.width, h: p.height};"""
+
+
+def preview(s, js, full):
+    js(FOLDER, False)
+    js('gBrowser.selectedTab = T.tabs[3]; await sleep(300); T.pinned().scrollTop = 0; T.normal().scrollTop = 0; await sleep(500); return 1;')
+    js(OPEN_SETTINGS)
+    js('gBrowser.selectedTab = T.settingsTab; await sleep(800); return 1;')
+    for row in js(PREVIEW):
+        print(('PASS ' if row[1] else 'FAIL ') + row[0], row[2:], flush=True)
+    # Pictures of the preview for checking by eye, light then dark.
+    for theme in (0, 1):
+        js(f"""for (const k of ['browser.theme.toolbar-theme', 'browser.theme.content-theme']) Services.prefs.setIntPref(k, 2);
+               Services.prefs.setIntPref('ui.systemUsesDarkTheme', {theme}); gBrowser.selectedTab = T.settingsTab; await sleep(1500); return 1;""")
+        print('theme', theme, js(PREVIEW_COLOURS), flush=True)
+        r = js(PREVIEW_BOX)
+        s.grab(SCRATCH / f'preview-{"dark" if theme else "light"}.png', crop=(r['x'] - 8, r['y'] - 8, 380, r['h'] + 16))
+    js("""Services.prefs.setIntPref('ui.systemUsesDarkTheme', 0);
+          for (const k of ['browser.theme.toolbar-theme', 'browser.theme.content-theme']) Services.prefs.setIntPref(k, 1);
+          gBrowser.selectedTab = T.tabs[3]; await sleep(800); return 1;""")
+    print('preview-light.png, preview-dark.png in', SCRATCH, flush=True)
+
+
+# Settings a user of 1.0.7 might have. Started with these, the script must move
+# them to the 1.0.8 dropdowns once and clear the old checkboxes.
+OLD_PREFS = {'btrtabs.enable-border-radius': True, 'btrtabs.border-radius': '18px',
+             'btrfolders.enable-border-radius': True, 'btrfolders.border-radius': '4px',
+             'btrnewtab.zen-hover': True}
+
+
+def migration(s, js, full):
+    r = js('''const P = Services.prefs, has = n => P.prefHasUserValue(n);
+              return {tabs: P.getStringPref('btrtabs.corners', ''), folders: P.getStringPref('btrfolders.corners', ''),
+                      highlight: P.getStringPref('btrnewtab.highlight', ''), tabSize: P.getStringPref('btrtabs.border-radius', ''),
+                      old: ['btrtabs.enable-border-radius', 'btrfolders.enable-border-radius', 'btrnewtab.zen-hover', 'btrnewtab.enable-border-radius'].filter(has),
+                      tabRadius: getComputedStyle(T.tabs[3].querySelector('.tab-background')).borderTopLeftRadius,
+                      button: getComputedStyle(T.button()).borderTopLeftRadius};''')
+    ok = (r['tabs'], r['folders'], r['highlight'], r['tabSize'], r['old']) == ('custom', '4px', 'tabs', '18px', [])
+    print(('PASS ' if ok else 'FAIL ') + 'migration', r, flush=True)
 
 
 HOVER = '''const b = T.button(), tab = T.tabs[3].querySelector('.tab-background');
@@ -289,8 +481,8 @@ HOVER = '''const b = T.button(), tab = T.tabs[3].querySelector('.tab-background'
 
 
 def hover_highlight(s, js, full):
-    """The same rows twice with the pointer on the + button: Zen-style highlight off
-    (the default), then on."""
+    """The same rows twice with the pointer on the + button: New Tab Button Highlight
+    "Wide" (the default), then "Like the Tabs Below It"."""
     js('gBrowser.selectedTab = T.tabs[3]; await sleep(300); T.pinned().scrollTop = 0; T.normal().scrollTop = 0; await sleep(500); return 1;')
     r = js('''const pinned = [...T.pinned().querySelectorAll('tab')].filter(t => t.checkVisibility());
               const top = pinned[pinned.length - 1].getBoundingClientRect().top;
@@ -300,15 +492,15 @@ def hover_highlight(s, js, full):
     pointer([{'type': 'pointerMove', 'x': int(r['button'][0]), 'y': int(r['button'][1]), 'duration': 0}])
     js('await sleep(600); return 1;')
     a, b = SCRATCH / 'hover-off.png', SCRATCH / 'hover-on.png'
-    print('zen-hover off', js(HOVER), flush=True)
+    print('wide', js(HOVER), flush=True)
     s.grab(a, crop=crop)
-    js("Services.prefs.setBoolPref('btrnewtab.zen-hover', true); await sleep(800); return 1;")
-    print('zen-hover on', js(HOVER), flush=True)
+    js("Services.prefs.setStringPref('btrnewtab.highlight', 'tabs'); await sleep(800); return 1;")
+    print('like the tabs', js(HOVER), flush=True)
     s.grab(b, crop=crop)
     if full:
         s.grab(SCRATCH / 'hover-highlight-full.png')
     pointer([{'type': 'pointerMove', 'x': 700, 'y': 400, 'duration': 0}])
-    js("Services.prefs.clearUserPref('btrnewtab.zen-hover'); await sleep(500); return 1;")
+    js("Services.prefs.clearUserPref('btrnewtab.highlight'); await sleep(500); return 1;")
     side_by_side(a, b, OUT / 'hover-highlight.png')
 
 
@@ -326,10 +518,11 @@ def zen_setting_top(s, js, full):
 
 
 def mod_settings(s, js, full):
-    # Roundness switched on so the size boxes show; sizes back to their defaults.
-    r = js('''for (const k of ['btrnewtab', 'btrtabs', 'btrfolders']) {
-                Services.prefs.clearUserPref(k + '.border-radius');
-                Services.prefs.setBoolPref(k + '.enable-border-radius', true); }
+    js(FOLDER, True)  # so the preview at the top shows a folder too
+    # The defaults, as a new user sees them.
+    r = js('''for (const k of ['btrnewtab.highlight', 'btrtabs.corners', 'btrfolders.corners',
+                             'btrnewtab.border-radius', 'btrtabs.border-radius', 'btrfolders.border-radius']) {
+                Services.prefs.clearUserPref(k); }
               const tab = gBrowser.addTab('about:preferences#sineMods', {triggeringPrincipal: SP});
               gBrowser.selectedTab = tab;
               const doc = () => tab.linkedBrowser.contentDocument;
@@ -374,7 +567,8 @@ def side_by_side(a, b, out, gap=24):
 SHOTS = {'probe': probe, 'sticky-demo': sticky_demo, 'collapsed-sidebar': collapsed_sidebar,
          'tall-pinned': tall_pinned, 'roundness': roundness, 'hover-highlight': hover_highlight,
          'zen-setting-top': zen_setting_top,
-         'mod-settings': mod_settings}
+         'mod-settings': mod_settings, 'corners': corners, 'migration': migration, 'preview': preview}
+CHECKS = {'corners', 'migration', 'preview'}
 
 
 def main():
@@ -387,7 +581,8 @@ def main():
     OUT.mkdir(exist_ok=True)
     SCRATCH.mkdir(parents=True, exist_ok=True)
     display = os.environ.get('ZENSHOT_DISPLAY', '127.0.0.1:95')
-    with Screen(size=(1280, 800), scale=2, display=display) as s, s.zen('ntb-shots', mods=[REPO], prefs=PREFS) as z:
+    prefs = dict(PREFS, **OLD_PREFS) if names == ['migration'] else PREFS
+    with Screen(size=(1280, 800), scale=2, display=display) as s, s.zen('ntb-shots', mods=[REPO], prefs=prefs) as z:
         z.ready()
         ZEN.append(z)
         time.sleep(2)
@@ -395,7 +590,7 @@ def main():
         z.m.chrome(LIB)
         js('T.base = arguments[0]; window.moveTo(0, 0); window.resizeTo(1280, 800); await sleep(800); return true;', base)
         js(SETUP)
-        for name in names or [n for n in SHOTS if n != 'probe']:
+        for name in names or [n for n in SHOTS if n != 'probe' and n not in CHECKS]:
             SHOTS[name](s, js, full)
     srv.shutdown()
 

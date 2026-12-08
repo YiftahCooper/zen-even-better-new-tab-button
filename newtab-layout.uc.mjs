@@ -3,9 +3,11 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 /* Gecko needs author-origin ::part sizing for the native shadow slot.
  * Section scrolling keeps native input behavior through the shared support below.
- * No preferences, tabs, folders, or native methods are changed by this module.
+ * No tabs, folders, or native methods are changed by this module. The only
+ * preferences it writes are this mod's own, once, in migrateSettings().
  */
 (() => {
+  try { migrateSettings(globalThis.Services?.prefs); } catch (error) { console.error(error); }
   const key = "__evenBetterNewTabSlotSizing";
   window[key]?.destroy();
   const query = "(-moz-pref(\"zen.tabs.vertical\")) and (-moz-pref(\"btrnewtab.sticky\")) and (-moz-pref(\"zen.view.show-newtab-button-top\"))";
@@ -64,6 +66,35 @@
       button.removeAttribute(attribute);
     }
   }
+// 1.0.8 replaced the checkbox-and-size pairs with one dropdown per thing. Moves a
+// choice made in an older version to the new dropdown, then clears the old
+// checkbox so its original rules stay idle. Leaves a dropdown the user already
+// set alone. Safe to run in every window and on every load: once the old
+// checkboxes are cleared there is nothing left to do.
+function migrateSettings(prefs) {
+  if (!prefs) return;
+  const set = name => prefs.prefHasUserValue(name);
+  const on = name => set(name) && prefs.getBoolPref(name, false);
+  const PRESETS = new Map([['0', '0px'], ['0px', '0px'], ['4px', '4px'], ['8px', '8px']]);
+  for (const kind of ['btrtabs', 'btrfolders']) {
+    const old = kind + '.enable-border-radius', next = kind + '.corners';
+    if (!set(old)) continue;
+    if (on(old) && !set(next)) {
+      const size = prefs.getStringPref(kind + '.border-radius', '8px').trim();
+      prefs.setStringPref(next, PRESETS.get(size) ?? 'custom');
+    }
+    prefs.clearUserPref(old);
+  }
+  const custom = 'btrnewtab.enable-border-radius', zen = 'btrnewtab.zen-hover';
+  if (set(custom) || set(zen)) {
+    if (!set('btrnewtab.highlight') && (on(custom) || on(zen))) {
+      prefs.setStringPref('btrnewtab.highlight', on(custom) ? 'custom' : 'tabs');
+    }
+    prefs.clearUserPref(custom);
+    prefs.clearUserPref(zen);
+  }
+}
+
 // Both mods share one set of listeners; unloading either keeps the other alive.
 // The native selection reveal is gated on the outer scroller overflowing, which
 // is false once these mods use section scrollers. No keyboard/drop handlers are
