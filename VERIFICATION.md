@@ -1,6 +1,39 @@
 # Verification record
 
-## Current candidate: version 1.0.8
+## Current candidate: version 1.0.9
+
+### The + highlight follows Tab Corners (2026-12-08)
+
+Disposable Zen `1.25.1b` on Linux (Xvfb, Sine fork checkout), sidebar 280 px, 44
+staged local tabs (3 pinned) and a staged folder. Run with
+`tools/readme_screenshots.py corners`, `preview`, `migration`, `migration-108` and
+`tools/highlight_compare.py`.
+
+- `corners`: 38 PASS, no FAIL. For every Tab Corners choice (Zen's Default, 0, 4, 8, 999 px,
+  Custom 6 px) and both widths, kept in view and not, the + button's computed corner
+  equals the selected tab's (Zen's Default: 14 px, Zen's `--border-radius-medium`).
+  Kept in view, Wide spans x 4-276 and As Wide as Tabs x 9-271 (the tab's box); not
+  kept in view the button keeps Zen's x 11-269 with either choice.
+- `preview`: 20 PASS, no FAIL (including the folder fill and icon checks). The preview's button, tab and folder match the real sidebar
+  (offset, size, all four corners) in seven combinations, including uneven custom
+  corners kept in view and not; colours equal in light and dark. New Tab Button
+  Highlight is shown on opening while kept in view, hidden when Keep in View is
+  turned off, shown again when it is turned on; loading twice leaves one preview,
+  unloading removes it and leaves the rows as their conditions give.
+- `migration` (1.0.7 settings with Sine's defaults written first): Zen-style
+  highlight became As Wide as Tabs, the + corner 18 px like the custom 18 px tabs,
+  the unused 23 px button size kept, old checkboxes cleared. PASS.
+- `migration-108` (1.0.8 Tab Width, Custom Corners 12 px, tabs Rounded 8 px, at
+  startup): As Wide as Tabs, + corner 8 px like the tabs, same left edge, the 12 px
+  size kept in prefs. PASS.
+- `highlight_compare.py` (1.0.8 from `main` against this checkout, the script loaded
+  again after each 1.0.8 setting so the migration runs): 18 combinations, light and
+  dark. 3 look the same (Wide with Rounded 8 px tabs, Tab Width with Zen's Default
+  tabs, not kept in view with Zen's Default tabs); in the other 15 only the + corner
+  changed, to the tab's corner. The width never changed.
+- Unit: 15 Python tests, 26 Node tests.
+
+## Version 1.0.8
 
 ### One control per thing, settings preview, migration (2026-12-08)
 

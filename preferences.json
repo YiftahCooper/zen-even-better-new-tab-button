@@ -12,25 +12,15 @@
   {
     "type": "dropdown",
     "property": "btrnewtab.highlight",
-    "label": "New Tab Button Highlight\nThe grey shape behind the + when you point at it. With Keep in View off, only the two Custom Corners choices change it.",
+    "label": "New Tab Button Highlight\nThe grey shape behind the + when you point at it. Its corners always match your tabs (Tab Corners, below).",
     "placeholder": false,
     "defaultValue": "wide",
     "options": [
       { "value": "wide", "label": "Wide (Default)" },
-      { "value": "tabs", "label": "Tab Width, Zen's Corners" },
-      { "value": "custom", "label": "Wide, Custom Corners" },
-      { "value": "tabs-custom", "label": "Tab Width, Custom Corners" }
-    ]
-  },
-  {
-    "type": "string",
-    "property": "btrnewtab.border-radius",
-    "label": "New Tab Button Corner Size\nA size such as 8px or 12px. Blank or invalid: 8px while the button is kept in view, square corners otherwise.",
-    "defaultValue": "8px",
-    "placeholder": "8px",
+      { "value": "tabs", "label": "As Wide as Tabs" }
+    ],
     "conditions": [
-      { "if": { "property": "btrnewtab.highlight", "value": "custom" } },
-      { "if": { "property": "btrnewtab.highlight", "value": "tabs-custom" } }
+      { "if": { "property": "btrnewtab.sticky", "value": true } }
     ]
   },
   {
@@ -46,7 +36,7 @@
   {
     "type": "dropdown",
     "property": "btrtabs.corners",
-    "label": "Tab Corners\nHow round tabs are. Essentials keep Zen's look.",
+    "label": "Tab Corners\nHow round tabs are. The + button's highlight follows. Essentials keep Zen's look.",
     "placeholder": false,
     "defaultValue": "zen",
     "options": [

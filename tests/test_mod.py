@@ -88,7 +88,8 @@ UPSTREAM_PREFERENCES = [
 # and 8px default) and show only for "custom". Upstream's plus-animation checkbox
 # keeps its property, type and default.
 CORNER_OPTIONS = ["zen", "0px", "4px", "8px", "999px", "custom"]
-HIGHLIGHT_OPTIONS = ["wide", "tabs", "custom", "tabs-custom"]
+# 1.0.9: the highlight's corners always follow Tab Corners, so it only picks a width.
+HIGHLIGHT_OPTIONS = ["wide", "tabs"]
 REMOVED_PROPERTIES = {
     "btrnewtab.enable-border-radius", "btrtabs.enable-border-radius",
     "btrfolders.enable-border-radius", "btrnewtab.zen-hover",
@@ -128,7 +129,7 @@ class UpstreamPreservationTests(unittest.TestCase):
         self.assertFalse(REMOVED_PROPERTIES & set(by_property))
         self.assertEqual(
             [p.get("property", p["type"]) for p in preferences],
-            ["separator", "btrnewtab.sticky", "btrnewtab.highlight", "btrnewtab.border-radius",
+            ["separator", "btrnewtab.sticky", "btrnewtab.highlight",
              "btrnewtab.plusanim", "separator", "btrtabs.corners", "btrtabs.border-radius",
              "btrfolders.corners", "btrfolders.border-radius"],
         )
@@ -136,8 +137,12 @@ class UpstreamPreservationTests(unittest.TestCase):
         plus = by_property["btrnewtab.plusanim"]
         self.assertEqual((plus["type"], plus["defaultValue"]), ("checkbox", True))
         self.assertEqual(by_property["btrnewtab.sticky"]["defaultValue"], True)
+        highlight = by_property["btrnewtab.highlight"]
+        self.assertEqual((highlight["type"], highlight["defaultValue"]), ("dropdown", "wide"))
+        self.assertEqual([o["value"] for o in highlight["options"]], HIGHLIGHT_OPTIONS)
+        # A width only matters while the button is kept in view.
+        self.assertEqual(highlight["conditions"], [{"if": {"property": "btrnewtab.sticky", "value": True}}])
         for kind, dropdown, options, default in (
-            ("btrnewtab", "btrnewtab.highlight", HIGHLIGHT_OPTIONS, "wide"),
             ("btrtabs", "btrtabs.corners", CORNER_OPTIONS, "zen"),
             ("btrfolders", "btrfolders.corners", CORNER_OPTIONS, "zen"),
         ):
@@ -150,8 +155,7 @@ class UpstreamPreservationTests(unittest.TestCase):
                 size = by_property[kind + ".border-radius"]
                 old = upstream[kind + ".border-radius"]
                 self.assertEqual((size["type"], size["defaultValue"]), (old["type"], old["defaultValue"]))
-                uses_size = ["custom", "tabs-custom"] if kind == "btrnewtab" else ["custom"]
-                self.assertEqual(size["conditions"], [{"if": {"property": dropdown, "value": v}} for v in uses_size])
+                self.assertEqual(size["conditions"], [{"if": {"property": dropdown, "value": "custom"}}])
         for p in preferences:
             labels = [p["label"]] + [o["label"] for o in p.get("options", [])]
             for label in labels:
@@ -160,31 +164,36 @@ class UpstreamPreservationTests(unittest.TestCase):
             if p["type"] != "separator":
                 self.assertIn("\n", p["label"], "every setting has a description line")
 
-    def test_highlight_tab_width_keeps_zens_corners_as_in_1_0_7(self):
+    def test_highlight_corners_follow_tab_corners_and_it_only_sets_a_width(self):
         css = CSS_PATH.read_text(encoding="utf-8")
         _upstream, _sep, extension = css.partition(EXTENSION_DELIMITER)
         self.assertNotIn("btrnewtab.zen-hover", extension)
-        self.assertNotIn('enable-border-radius")', extension)
-        tabs = extension.index('@media (-moz-pref("btrnewtab.highlight", "tabs"))',
-                               extension.index('@media (-moz-pref("btrnewtab.sticky"))'))
-        width = extension.index('@media (-moz-pref("btrnewtab.highlight", "tabs")) or (-moz-pref("btrnewtab.highlight", "tabs-custom"))', tabs)
-        custom = extension.index('@media (-moz-pref("btrnewtab.highlight", "custom")) or (-moz-pref("btrnewtab.highlight", "tabs-custom"))', width)
-        # 1.0.7's zen-hover rule, word for word: Zen's corners, not the tabs'.
-        self.assertIn("border-radius: var(--border-radius-medium, 14px) !important", extension[tabs:width])
-        self.assertNotIn("--btrntb-tab-radius", extension[tabs:width])
-        # Not kept in view, "tabs" changes nothing (1.0.7's zen-hover did nothing there).
+        self.assertNotIn("tabs-custom", extension)
+        self.assertNotIn("--btrnewtab-border-radius", extension)
+        self.assertNotIn("--btrnewtab-checked-radius", extension)
+        # The only old checkbox the extension reads is upstream's own button
+        # roundness, to stay out of its way where it is still on (no JavaScript).
+        self.assertEqual(re.findall(r'-moz-pref\("([^"]+enable-border-radius)"\)', extension),
+                         ["btrnewtab.enable-border-radius"] * 2)
+        buttons = re.compile(r"#vertical-tabs-newtab-button\.toolbarbutton-1,\s*#tabs-newtab-button\.toolbarbutton-1 \{")
+        # Zen's Default: Zen's tab corners, before (so under) the Tab Corners choices.
+        zen = buttons.search(extension).start()
+        self.assertIn("border-radius: var(--border-radius-medium, 14px) !important", extension[zen:zen + 200])
+        gate = extension.index('@media (-moz-pref("btrtabs.corners", "0px")) or')
+        self.assertLess(zen, gate)
+        # Every other Tab Corners choice: the tabs' own corner variable, for both buttons.
+        chosen = buttons.search(extension, gate).start()
+        self.assertLess(chosen, extension.index('@media (-moz-pref("btrfolders.corners", "0px")) or'))
+        self.assertIn("border-radius: var(--btrntb-tab-radius) !important", extension[chosen:chosen + 200])
+        # The highlight choice is only a width, kept in view.
         sticky = extension.index('@media (-moz-pref("btrnewtab.sticky"))')
-        self.assertNotIn('"btrnewtab.highlight", "tabs")', extension[:sticky])
-        # Not kept in view, the size goes straight to border-radius as in 1.0.7, so
-        # sizes the registered (checked) property rejects, such as "4px / 12px", still draw.
-        normal = extension[extension.index('@media (-moz-pref("btrnewtab.highlight", "custom"))'):sticky]
-        self.assertIn("border-radius: var(--btrnewtab-border-radius) !important", normal)
-        self.assertNotIn("--btrnewtab-checked-radius", normal)
-        # The tab width is shared by "Tab Width, Zen's Corners" and "Tab Width, Custom Corners".
-        block = extension[width:custom]
+        self.assertNotIn('"btrnewtab.highlight"', extension[:sticky])
+        rule = extension.index('@media (-moz-pref("btrnewtab.highlight", "tabs"))', sticky)
+        block = extension[rule:extension.index("}\n    }", rule)]
         self.assertIn('[zen-sidebar-expanded="true"]', block)
         self.assertIn("margin-inline: calc(var(--zen-toolbox-padding, 5px) + 4px) !important", block)
         self.assertNotIn("border-radius", block)
+        self.assertEqual(extension.count('"btrnewtab.highlight"'), 1)
 
     def test_every_corner_choice_sets_a_radius_and_opens_the_gate(self):
         css = CSS_PATH.read_text(encoding="utf-8")
@@ -511,32 +520,6 @@ class ExternalButtonCssContractTests(unittest.TestCase):
         self.assertIsNotNone(plus_media)
         self.assertIn("transform: translateX(0) rotate(90deg) !important", plus_media.group(1))
 
-    def test_external_button_receives_the_custom_corner_size(self):
-        radius_media = re.search(
-            r'@media \(-moz-pref\("btrnewtab\.highlight", "custom"\)\) or \(-moz-pref\("btrnewtab\.highlight", "tabs-custom"\)\)\s*\{\s*'
-            r'#vertical-tabs-newtab-button\.toolbarbutton-1\s*\{([^{}]*)\}',
-            self.extension,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(radius_media)
-        self.assertIn(
-            "--btrnewtab-checked-radius: var(--btrnewtab-border-radius);",
-            radius_media.group(1),
-        )
-        self.assertIn(
-            "border-radius: var(--btrnewtab-checked-radius) !important",
-            radius_media.group(1),
-        )
-
-    def test_blank_or_invalid_custom_radius_falls_back_to_8px(self):
-        # Sine passes the text box as it is; an empty or invalid value must not
-        # leave square corners. A registered property drops to its initial value.
-        rule = re.search(r"@property --btrnewtab-checked-radius\s*\{([^{}]*)\}", self.extension)
-        self.assertIsNotNone(rule)
-        self.assertIn('syntax: "<length-percentage>+";', rule.group(1))
-        self.assertIn("inherits: false;", rule.group(1))
-        self.assertIn("initial-value: 8px;", rule.group(1))
-
     def test_licence_boundary_is_stated_after_the_delimiter(self):
         self.assertTrue(self.extension.lstrip().startswith("/* Licence: from this line to the end"))
         self.assertIn("not covered by the MPL", self.extension)
@@ -569,7 +552,7 @@ class MetadataContractTests(unittest.TestCase):
         self.assertEqual(theme["id"], "7f126d94-71d0-4c21-9de6-64f933edf185")
         self.assertNotEqual(theme["id"], "bada16c1-3b14-483b")
         self.assertEqual(theme["name"], "Even Better New Tab Button")
-        self.assertEqual(theme["version"], "1.0.8")
+        self.assertEqual(theme["version"], "1.0.9")
         self.assertEqual(
             theme["homepage"],
             "https://github.com/YiftahCooper/zen-even-better-new-tab-button",

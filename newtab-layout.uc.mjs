@@ -68,12 +68,14 @@
     }
   }
 // 1.0.8 replaced the checkbox-and-size pairs with one dropdown per thing. This
-// carries a choice made in 1.0.7 over to the new dropdowns so nobody's sidebar
-// looks different after the update, then clears the old checkboxes so the
-// original rules that read them stay idle. Each old choice has a dropdown value
-// that draws exactly what 1.0.7 drew, with Keep in View on or off, so it never
-// writes a corner size: every size box keeps what the user typed, used or not,
-// and Sine's size variables (built before this runs) stay right.
+// carries a choice made in 1.0.7 over to the new dropdowns, then clears the old
+// checkboxes so the original rules that read them stay idle. It never writes a
+// corner size: every size box keeps what the user typed, used or not, and Sine's
+// size variables (built before this runs) stay right.
+// 1.0.9: the New Tab Button's highlight always takes its corners from Tab
+// Corners, so New Tab Button Highlight only picks its width. 1.0.8's two Custom
+// Corners choices become their width (Wide, or As Wide as Tabs); 1.0.7's own
+// button corners did not change the width, and its Zen-style highlight did.
 // The old checkboxes decide. Sine writes each dropdown's default as soon as its
 // settings page is built, which can happen before this runs, so a dropdown that
 // holds its default is overwritten. A dropdown that holds anything else was set
@@ -97,17 +99,18 @@ function migrateSettings(prefs) {
     }
     prefs.clearUserPref(old);
   }
-  // 1.0.7's New Tab Button: its own corners (custom) everywhere, and, kept in
-  // view, Zen's narrower highlight (zen-hover: the tabs' width with Zen's
-  // corners). The four combinations are the four Highlight choices.
+  // 1.0.7's New Tab Button: Zen's narrower highlight (zen-hover) was the tabs'
+  // width; its own corners (custom) left the width alone.
   const custom = 'btrnewtab.enable-border-radius', zen = 'btrnewtab.zen-hover';
   if (set(custom) || set(zen)) {
-    if ((on(custom) || on(zen)) && fresh('btrnewtab.highlight', 'wide')) {
-      write('btrnewtab.highlight', on(custom) ? (on(zen) ? 'tabs-custom' : 'custom') : 'tabs');
-    }
+    if (on(zen) && fresh('btrnewtab.highlight', 'wide')) write('btrnewtab.highlight', 'tabs');
     prefs.clearUserPref(custom);
     prefs.clearUserPref(zen);
   }
+  // 1.0.8's Custom Corners choices: their width; the corners now follow the tabs.
+  const WIDTH = { custom: 'wide', 'tabs-custom': 'tabs' };
+  const highlight = set('btrnewtab.highlight') ? prefs.getStringPref('btrnewtab.highlight', '') : '';
+  if (WIDTH[highlight]) write('btrnewtab.highlight', WIDTH[highlight]);
   try { showInOpenSettings(written); } catch (error) { console.error(error); }
 }
 

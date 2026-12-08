@@ -4,6 +4,25 @@ Newest first. Test details for each version are in
 [VERIFICATION.md](VERIFICATION.md). The notes for 1.0.4 to 1.0.6 were moved here
 unchanged from the README in December 2026.
 
+## 1.0.9 (2026-12-08)
+
+- The + button's highlight now takes its corners from **Tab Corners**, always: make
+  your tabs rounder or squarer and the highlight follows, with nothing else to set.
+  This works with the button kept in view and in its normal place.
+- **New Tab Button Highlight** now only picks the width: **Wide (Default)** or **As
+  Wide as Tabs**. It is hidden while **Keep the New Tab Button in View** is off,
+  because the button then keeps Zen's own width. **New Tab Button Corner Size** is
+  gone.
+- Your choice moves over once, at startup: **Tab Width, Zen's Corners** and **Tab
+  Width, Custom Corners** become **As Wide as Tabs**; **Wide, Custom Corners** becomes
+  **Wide**. The size you typed stays saved but is no longer used.
+- What looks different afterwards, measured in a test Zen: the highlight's corners,
+  wherever they were not already your tabs' corners. With the default settings
+  (Wide, Zen's Default tabs) the highlight's corners go from 8px to 14px, Zen's tab
+  corners. The width never changes. Nothing else changes.
+- The settings preview and the description of **Tab Corners** say that the highlight
+  follows the tabs.
+
 ## 1.0.8 (2026-12-08)
 
 - One control for each thing. **Tab Corners** and **Folder Corners** are dropdowns

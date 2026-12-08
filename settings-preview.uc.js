@@ -9,11 +9,13 @@
  *    background behind the sidebar), so it shows
  *    exactly what the settings do there, and it redraws when a setting changes.
  *    With no measurable sidebar (no window, sidebar hidden) it stays hidden.
- * 2. Each Corner Size box shows only while its dropdown uses it. Sine checks
- *    a row's condition before it adds the row to the page, so on first opening
- *    it shows every conditional row; this applies the condition once the rows
- *    exist. Sine's own observer keeps doing the same afterwards, and when this
- *    script is unloaded the rows keep the display the condition gives.
+ * 2. Each Corner Size box shows only while its dropdown uses it, and New Tab
+ *    Button Highlight (a width) only while the button is kept in view. Sine
+ *    checks a row's condition before it adds the row to the page, so on first
+ *    opening it shows every conditional row; this applies the conditions (the
+ *    same ones, read the way Sine reads them) once the rows exist. Sine's own
+ *    observer keeps doing the same afterwards, and when this script is unloaded
+ *    the rows keep the display the condition gives.
  *
  * Safe to load twice (the newer copy replaces the older) and removed cleanly when
  * Sine unloads the mod. It writes no preferences.
@@ -23,9 +25,10 @@
   window[KEY]?.stop();
   const MOD = '7f126d94-71d0-4c21-9de6-64f933edf185';
   const HTML = 'http://www.w3.org/1999/xhtml';
-  // Each size box, the dropdown that shows it, and the values that use it.
-  const SIZE_ROWS = [['btrnewtab-border-radius', 'btrnewtab.highlight', ['custom', 'tabs-custom']],
-    ['btrtabs-border-radius', 'btrtabs.corners', ['custom']], ['btrfolders-border-radius', 'btrfolders.corners', ['custom']]];
+  // Each conditional row and when it shows (preferences.json's conditions).
+  const ROWS = [['btrnewtab-highlight', () => boolPref('btrnewtab.sticky')],
+    ['btrtabs-border-radius', () => stringPref('btrtabs.corners') === 'custom'],
+    ['btrfolders-border-radius', () => stringPref('btrfolders.corners') === 'custom']];
   const CORNERS = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'];
   // What Zen's stylesheets set on the folder icon's SVG parts, copied as computed.
   const ICON_STYLE = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'opacity',
@@ -45,6 +48,10 @@
   const host = () => doc.querySelector(`[mod-id="${MOD}"] .sineItemPreferenceDialogContent`);
   const stringPref = name => {
     try { return Services.prefs.getStringPref(name, ''); } catch { return ''; }
+  };
+  // As Sine reads a checkbox condition: unset counts as off.
+  const boolPref = name => {
+    try { return Services.prefs.getBoolPref(name, false); } catch { return false; }
   };
 
   const style = el('style');
@@ -209,9 +216,9 @@
   function syncRows() {
     const h = host();
     if (!h) return;
-    for (const [id, pref, values] of SIZE_ROWS) {
+    for (const [id, shows] of ROWS) {
       const r = h.querySelector('#' + id);
-      if (r) r.style.display = values.includes(stringPref(pref)) ? 'flex' : 'none';
+      if (r) r.style.display = shows() ? 'flex' : 'none';
     }
   }
 
@@ -253,7 +260,7 @@
     dark.removeEventListener('change', schedule);
     doc.removeEventListener('visibilitychange', schedule);
     preview?.remove(); style.remove();
-    // The size boxes keep the display their condition gives now, the same value
+    // The conditional rows keep the display their condition gives now, the same value
     // Sine's own observer sets: nothing older is put back.
     syncRows();
     window.removeEventListener('unload', api.stop);
