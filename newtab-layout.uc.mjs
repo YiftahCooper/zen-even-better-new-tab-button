@@ -4,7 +4,8 @@
 /* Gecko needs author-origin ::part sizing for the native shadow slot.
  * Section scrolling keeps native input behavior through the shared support below.
  * No tabs, folders, or native methods are changed by this module. The only
- * preferences it writes are this mod's own dropdowns, once, in migrateSettings().
+ * preferences it writes are this mod's own dropdowns, once, in migrateSettings(),
+ * which also shows the new values in an open Sine settings page.
  */
 (() => {
   try { migrateSettings(globalThis.Services?.prefs); } catch (error) { console.error(error); }
@@ -81,6 +82,8 @@
 // do, so it is safe in every window and on every load.
 function migrateSettings(prefs) {
   if (!prefs) return;
+  const written = new Map();
+  const write = (name, value) => { prefs.setStringPref(name, value); written.set(name, value); };
   const set = name => prefs.prefHasUserValue(name);
   const on = name => set(name) && prefs.getBoolPref(name, false);
   const fresh = (name, fallback) => !set(name) || prefs.getStringPref(name, fallback) === fallback;
@@ -90,7 +93,7 @@ function migrateSettings(prefs) {
     if (!set(old)) continue;
     if (on(old) && fresh(next, 'zen')) {
       const size = prefs.getStringPref(kind + '.border-radius', '8px').trim();
-      prefs.setStringPref(next, PRESETS.get(size) ?? 'custom');
+      write(next, PRESETS.get(size) ?? 'custom');
     }
     prefs.clearUserPref(old);
   }
@@ -98,13 +101,41 @@ function migrateSettings(prefs) {
   // view, Zen's narrower highlight (zen-hover: the tabs' width with Zen's
   // corners). The four combinations are the four Highlight choices.
   const custom = 'btrnewtab.enable-border-radius', zen = 'btrnewtab.zen-hover';
-  if (!set(custom) && !set(zen)) return;
-  if ((on(custom) || on(zen)) && fresh('btrnewtab.highlight', 'wide')) {
-    prefs.setStringPref('btrnewtab.highlight',
-      on(custom) ? (on(zen) ? 'tabs-custom' : 'custom') : 'tabs');
+  if (set(custom) || set(zen)) {
+    if ((on(custom) || on(zen)) && fresh('btrnewtab.highlight', 'wide')) {
+      write('btrnewtab.highlight', on(custom) ? (on(zen) ? 'tabs-custom' : 'custom') : 'tabs');
+    }
+    prefs.clearUserPref(custom);
+    prefs.clearUserPref(zen);
   }
-  prefs.clearUserPref(custom);
-  prefs.clearUserPref(zen);
+  try { showInOpenSettings(written); } catch (error) { console.error(error); }
+}
+
+// Sine's settings page sets the value a dropdown shows only when it builds the
+// page; it does not follow later changes. Mods are usually updated from that
+// page, so it is often open when the migration runs. Show the new values there
+// at once (as Sine itself sets them), so the page agrees with the sidebar. This
+// happens before the script can be loaded again, so a second load straight
+// after, which finds nothing left to migrate, can't lose it.
+function showInOpenSettings(written) {
+  const wm = globalThis.Services?.wm;
+  if (!written.size || typeof wm?.getEnumerator !== 'function') return;
+  const docs = [];
+  for (const win of wm.getEnumerator(null)) {
+    if (win.document) docs.push(win.document);
+    for (const browser of win.gBrowser?.browsers ?? []) {
+      try { if (browser.contentDocument) docs.push(browser.contentDocument); } catch {}
+    }
+  }
+  for (const doc of docs) {
+    for (const [name, value] of written) {
+      const list = doc.getElementById?.(name.replaceAll('.', '-'))?.querySelector('menulist');
+      const item = list && [...list.querySelectorAll('menuitem')].find(i => i.getAttribute('value') === value);
+      if (!item) continue;
+      list.setAttribute('label', item.getAttribute('label'));
+      list.setAttribute('value', value);
+    }
+  }
 }
 
 // Both mods share one set of listeners; unloading either keeps the other alive.

@@ -10,9 +10,11 @@ Runs a disposable Zen twice, one at a time:
      measuring the + button, a tab and a folder;
   2. with this checkout and the same old settings. For each combination Sine
      first builds its settings page (which writes the dropdown defaults, as it
-     can before the script's first run), then the script is loaded, which runs
-     the migration; then the same measurements, and once more after a second
-     load. Every measurement must equal 1.0.7's.
+     can before the script's first run). With that page still open, as when a mod
+     is updated from it, the script is loaded twice in a row, which runs the
+     migration; the page's dropdowns must then show the migrated choices. Then
+     the same measurements, and once more after another load. Every measurement
+     must equal 1.0.7's.
 
 Both runs give Zen's own corners values no setting of the mod uses: 11px for
 Zen's rounder corners (--border-radius-medium) and 5px for Zen's own button in
@@ -70,6 +72,12 @@ def combinations():
         name = (f"own corners {'on' if custom else 'off'}, Zen highlight {'on' if zen else 'off'}, "
                 f"kept in view {'on' if sticky else 'off'}, tab/folder corners {tabs + '/18px' if tabs else 'off'}")
         out.append((name, bools, strings))
+    # Button sizes with several values, which 1.0.7 accepted: drawn as typed on the
+    # button in its normal place, and as 1.0.7's checked size when kept in view.
+    for radius, zen, sticky in itertools.product(['4px / 12px', '10px 3px'], [False, True], [True, False]):
+        out.append((f"own corners {radius}, Zen highlight {'on' if zen else 'off'}, kept in view {'on' if sticky else 'off'}",
+                    {'btrnewtab.enable-border-radius': True, 'btrnewtab.zen-hover': zen, 'btrnewtab.sticky': sticky},
+                    dict(SIZES, **{'btrnewtab.border-radius': radius})))
     for tab, folder in [('0', '4px'), ('8px', '0px'), ('18px', '8px'), ('3px 9px', '2px 12px')]:
         out.append((f'tab corners {tab}, folder corners {folder}',
                     {'btrtabs.enable-border-radius': True, 'btrfolders.enable-border-radius': True, 'btrnewtab.sticky': True},
@@ -101,8 +109,9 @@ APPLY = r'''
   gBrowser.selectedTab = T.tabs[3]; await sleep(900);
   return true;''' % (json.dumps(LEGACY), json.dumps(NEW))
 
-# Sine builds its settings page (writing the dropdown defaults it finds unset),
-# then the page is closed and this mod's window script loads, migrating.
+# Sine builds its settings page (writing the dropdown defaults it finds unset);
+# with the page still open this mod's window script loads twice in a row,
+# migrating; then what the page's dropdowns show is read and the page closed.
 SINE_FIRST_THEN_MIGRATE = r'''
   const P = Services.prefs;
   const tab = gBrowser.addTab('about:preferences#sineMods', {triggeringPrincipal: SP});
@@ -112,12 +121,17 @@ SINE_FIRST_THEN_MIGRATE = r'''
   doc().defaultView.gotoPref('paneSineMods');
   await until(() => doc().getElementById('btrtabs-corners'), 15000); await sleep(800);
   const defaults = %s.filter(k => P.prefHasUserValue(k)).map(k => k + '=' + P.getStringPref(k));
-  gBrowser.removeTab(tab); await sleep(300);
   const load = () => Services.scriptloader.loadSubScript('chrome://sine/content/%s/newtab-layout.uc.mjs', window);
-  load(); gBrowser.selectedTab = T.tabs[3]; await sleep(2000);
+  load(); load(); await sleep(300);
+  const shown = Object.fromEntries(%s.map(k => {
+    const list = doc().getElementById(k.replaceAll('.', '-'))?.querySelector('menulist');
+    const item = list && [...list.querySelectorAll('menuitem')].find(i => i.getAttribute('value') === P.getStringPref(k, ''));
+    return [k, [list?.getAttribute('value'), P.getStringPref(k, ''), list?.getAttribute('label') === item?.getAttribute('label')]];
+  }));
+  gBrowser.removeTab(tab); gBrowser.selectedTab = T.tabs[3]; await sleep(2000);
   const prefs = Object.fromEntries([...%s, ...%s, 'btrnewtab.border-radius'].filter(k => P.prefHasUserValue(k))
     .map(k => [k, P.getPrefType(k) === P.PREF_BOOL ? P.getBoolPref(k) : P.getStringPref(k)]));
-  return {defaults, prefs};''' % (json.dumps(NEW), MOD_ID, json.dumps(NEW), json.dumps(LEGACY))
+  return {defaults, prefs, shown};''' % (json.dumps(NEW), MOD_ID, json.dumps(NEW), json.dumps(NEW), json.dumps(LEGACY))
 
 SECOND_LOAD = r'''
   Services.scriptloader.loadSubScript('chrome://sine/content/%s/newtab-layout.uc.mjs', window);
@@ -180,11 +194,13 @@ def main():
     b = run(REPO, 'new', after)
     failed = 0
     for (name, _, _), was, (info, now, again) in zip(combos, a, b):
-        ok = was == now == again and len(info['defaults']) == len(NEW)
+        shown_ok = all(v == p and label for v, p, label in info['shown'].values())
+        ok = was == now == again and len(info['defaults']) == len(NEW) and shown_ok
         failed += not ok
         print(('PASS ' if ok else 'FAIL ') + name, '->', info['prefs'], flush=True)
         if not ok:
-            print('   1.0.7 ', was, '\n   1.0.8 ', now, '\n   again ', again, '\n   Sine wrote first:', info['defaults'], flush=True)
+            print('   1.0.7 ', was, '\n   1.0.8 ', now, '\n   again ', again, '\n   Sine wrote first:', info['defaults'],
+                  '\n   open page shows [shown, saved, label matches]:', info['shown'], flush=True)
     print(f'{len(combos) - failed}/{len(combos)} combinations look the same after the upgrade', flush=True)
     shutil.rmtree(old, ignore_errors=True)
     sys.exit(1 if failed else 0)

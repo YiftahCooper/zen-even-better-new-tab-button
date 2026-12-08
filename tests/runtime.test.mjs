@@ -467,6 +467,40 @@ test('migration never writes a corner size, so an immediate double load loses no
   }
 });
 
+// A Sine settings page as Sine builds it: each dropdown is a row whose id is the
+// preference name with dashes, holding a menulist with one menuitem per choice.
+function settingsPage(shown) {
+  const OPTIONS = { 'btrnewtab-highlight': { wide: 'Wide (Default)', tabs: "Tab Width, Zen's Corners", custom: 'Wide, Custom Corners', 'tabs-custom': 'Tab Width, Custom Corners' },
+    'btrtabs-corners': { zen: "Zen's Default", '4px': 'Slightly Rounded (4 px)', custom: 'Custom Size' },
+    'btrfolders-corners': { zen: "Zen's Default", '4px': 'Slightly Rounded (4 px)', custom: 'Custom Size' } };
+  const element = attrs => ({ attrs, getAttribute: n => attrs[n], setAttribute: (n, v) => { attrs[n] = String(v); } });
+  const rows = Object.fromEntries(Object.entries(OPTIONS).map(([id, options]) => {
+    const items = Object.entries(options).map(([value, label]) => element({ value, label }));
+    const list = element({ value: shown[id], label: options[shown[id]] });
+    list.querySelectorAll = () => items;
+    return [id, { querySelector: () => list, list }];
+  }));
+  return { document: { getElementById: id => rows[id] ?? null },
+    shown: () => Object.fromEntries(Object.entries(rows).map(([id, r]) => [id, [r.list.attrs.value, r.list.attrs.label]])) };
+}
+
+test('an open Sine settings page shows the migrated choices, also after an immediate double load', () => {
+  const page = settingsPage({ 'btrnewtab-highlight': 'wide', 'btrtabs-corners': 'zen', 'btrfolders-corners': 'zen' });
+  const prefs = userPrefs({ ...SINE_DEFAULTS, 'btrnewtab.zen-hover': true, 'btrnewtab.enable-border-radius': true,
+    'btrtabs.enable-border-radius': true, 'btrtabs.border-radius': '4px' });
+  const browserWindow = { document: { getElementById: () => null }, gBrowser: { browsers: [{ contentDocument: page.document }, { get contentDocument() { throw new Error('remote'); } }] } };
+  const f = fixture({ Services: { prefs, wm: { getEnumerator: () => [browserWindow] } } });
+  f.load(); f.load();
+  assert.deepEqual(page.shown(), { 'btrnewtab-highlight': ['tabs-custom', 'Tab Width, Custom Corners'],
+    'btrtabs-corners': ['4px', 'Slightly Rounded (4 px)'], 'btrfolders-corners': ['zen', "Zen's Default"] });
+  // Nothing to move: the page is left alone.
+  const quiet = settingsPage({ 'btrnewtab-highlight': 'custom', 'btrtabs-corners': 'zen', 'btrfolders-corners': 'zen' });
+  const g = fixture({ Services: { prefs: userPrefs({ 'btrnewtab.highlight': 'custom' }), wm: { getEnumerator: () => [{ document: quiet.document }] } } });
+  g.load();
+  assert.deepEqual(quiet.shown()['btrnewtab-highlight'], ['custom', 'Wide, Custom Corners']);
+  for (const fn of [...f.unloads, ...g.unloads]) fn();
+});
+
 test('a failing preference service does not stop the layout helper', () => {
   const prefs = { prefHasUserValue() { throw new Error('boom'); } };
   const errors = [], realError = console.error;

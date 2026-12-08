@@ -175,6 +175,11 @@ class UpstreamPreservationTests(unittest.TestCase):
         # Not kept in view, "tabs" changes nothing (1.0.7's zen-hover did nothing there).
         sticky = extension.index('@media (-moz-pref("btrnewtab.sticky"))')
         self.assertNotIn('"btrnewtab.highlight", "tabs")', extension[:sticky])
+        # Not kept in view, the size goes straight to border-radius as in 1.0.7, so
+        # sizes the registered (checked) property rejects, such as "4px / 12px", still draw.
+        normal = extension[extension.index('@media (-moz-pref("btrnewtab.highlight", "custom"))'):sticky]
+        self.assertIn("border-radius: var(--btrnewtab-border-radius) !important", normal)
+        self.assertNotIn("--btrnewtab-checked-radius", normal)
         # The tab width is shared by "Tab Width, Zen's Corners" and "Tab Width, Custom Corners".
         block = extension[width:custom]
         self.assertIn('[zen-sidebar-expanded="true"]', block)

@@ -32,7 +32,9 @@ unchanged from the README in December 2026.
   changed, so a size you typed but had switched off is still there when you use it.
   Your old choices win over the defaults Sine writes when it builds its settings page,
   which can happen first; the old checkboxes are cleared only after they have been
-  carried over.
+  carried over. If Sine's settings are open while this happens (as when you update the
+  mod from them), they show the new choices at once. Button corner sizes with several
+  values, such as `4px / 12px`, draw as before.
 - README reorganised: features first, Install at the end.
 - The original author's stylesheet is unchanged. Its rules keyed to the old
   checkboxes stay in the file and are idle once those are cleared. Without Sine's
