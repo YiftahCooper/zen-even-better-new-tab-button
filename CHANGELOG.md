@@ -26,11 +26,16 @@ unchanged from the README in December 2026.
   their width: 1.0.8's **Tab Width** choices and 1.0.7's Zen-style highlight stay as
   wide as the tabs. The highlight's corners follow the tabs there too, including tabs
   still rounded by 1.0.7's checkbox and size.
-- A % size in **Custom Size** is measured against each shape's own box, so the **Wide**
-  highlight's curve can be a few pixels longer than the tabs'. Matching it exactly
-  would need a script watching every change of tab size, and it would still differ
-  without Sine's JavaScript; px sizes, the presets and **As Wide as Tabs** match
-  exactly.
+- The highlight uses the same corner setting as the tabs. With a % size in **Custom
+  Size**, or a size larger than a shape allows, its curve can differ slightly, because
+  the highlight and the tabs differ a little in size (measured: `40% / 8px` gives the
+  tab a 104.8px curve and the Wide highlight 108.8px). Matching it exactly would need a
+  script watching every change of tab size, and it would still differ without Sine's
+  JavaScript.
+- Known limit without Sine's JavaScript: a profile that still has 1.0.7's Zen-style
+  highlight switched on and later chose **Wide** gets a highlight as wide as the tabs
+  (Sine stores the same value for a chosen Wide as for its default, so the stylesheet
+  can't tell them apart). Fix: set `btrnewtab.zen-hover` to `false` in `about:config`.
 
 ## 1.0.8 (2026-12-08)
 

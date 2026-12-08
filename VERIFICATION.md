@@ -48,7 +48,18 @@ PASS again after the CSS change.
   Zen-style highlight went wide, and with 1.0.7's checkboxes the + had 8 px or 0 px
   corners next to 18 px tabs.
 - `percent` (Custom Size `40% / 8px`): tab 104.8 x 8 px on a 262 px box; As Wide as
-  Tabs + the same; Wide + 108.8 x 8 px on its 272 px box. Documented in the README.
+  Tabs + the same; Wide + 108.8 x 8 px on its 272 px box. Not kept in view the button
+  is 258 px wide, so the same size gives it 103.2 px (computed, not measured). Large radii scaled to fit can
+  differ too. The README says the curve can differ slightly; it does not promise an
+  exact match.
+- Known limit, documented in the README, not fixed: without Sine's JavaScript, a
+  profile with both 1.0.7's Zen-style highlight still on (`btrnewtab.zen-hover`) and a
+  Wide chosen in 1.0.8 gets the tabs' width, because Sine stores `wide` both for the
+  default and for a chosen Wide and the stylesheet can't tell them apart (the script's
+  migration, when it runs, gives As Wide as Tabs in the same case). Needs Sine's
+  scripts off plus settings from both versions. Fix for the user: set
+  `btrnewtab.zen-hover` to `false` in `about:config`. The `no-js` case "1.0.7
+  Zen-style highlight (Sine's defaults in the new menus)" is this stored state.
 - Unit: 15 Python tests, 26 Node tests.
 
 ## Version 1.0.8
