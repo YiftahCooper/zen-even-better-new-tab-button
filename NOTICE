@@ -9,14 +9,17 @@ belongs to themaster5209.
 Not covered by LICENSE (themaster5209's original work):
 - userChrome.css: everything before the line
   /* === Even Better New Tab Button: sticky extension === */
-- preferences.json: the first seven settings (btrnewtab.plusanim to
-  btrfolders.border-radius); only their Title Case labels were changed here
+- preferences.json: the btrnewtab.plusanim setting (its property, type and
+  default), and the btrnewtab.border-radius, btrtabs.border-radius and
+  btrfolders.border-radius settings (their property names, their "string" type
+  and their 8px default). Since 1.0.8 their labels, descriptions and conditions,
+  and the rest of the file, are this fork's work
 - the parts of theme.json and README.md taken from the original
 
 Covered by LICENSE (MPL-2.0, this fork's work):
 - userChrome.css: from that line to the end of the file
-- preferences.json: the settings after the first seven
-- newtab-layout.uc.mjs
+- preferences.json: everything not listed above
+- newtab-layout.uc.mjs and settings-preview.uc.js
 - assets/, docs/, tests/ and tools/
 - CHANGELOG.md, DEVELOPMENT.md, VERIFICATION.md and NOTICE
 - this fork's additions to theme.json and README.md

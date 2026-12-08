@@ -4,6 +4,43 @@ Newest first. Test details for each version are in
 [VERIFICATION.md](VERIFICATION.md). The notes for 1.0.4 to 1.0.6 were moved here
 unchanged from the README in December 2026.
 
+## 1.0.8 (2026-12-08)
+
+- One control for each thing. **Tab Corners** and **Folder Corners** are dropdowns
+  (Zen's Default, Square, Slightly Rounded, Rounded, Fully Rounded, Custom Size) in
+  place of a checkbox and a size box each. **New Tab Button Highlight** (Wide, Tab Width,
+  Zen's Corners, Wide, Custom Corners, Tab Width, Custom Corners) replaces the New Tab
+  roundness checkbox, its size box and the Zen-style highlight checkbox, which all set
+  the button's corners.
+- **Tab Width, Zen's Corners** is 1.0.7's Zen-style highlight. With the button not
+  kept in view, only the two Custom Corners choices change it (that button already
+  has Zen's width and corners). To match tabs you made rounder or squarer, pick **Tab
+  Width, Custom Corners** and type the same size.
+- A size box now shows only when its dropdown uses it. Sine shows every
+  conditional setting when its settings first open (it checks the condition before the
+  row is on the page); a small script on the settings page applies the condition.
+- A live preview at the top of the settings: the + button, the selected tab and a
+  folder (with Zen's own folder icon), copied from your sidebar at real size and in your Zen colours, redrawn as
+  you change a setting.
+- Settings have descriptions and two groups, New Tab Button and Tabs and Folders.
+  Labels: **Keep the New Tab Button in View**, **Turn the Plus When Clicked**.
+- Your settings move over once, at startup, and every 1.0.7 combination looks the same
+  afterwards: a custom size of 0, 4 or 8px becomes that named choice, any other size
+  becomes Custom with your size kept. Your own button corners become **Wide, Custom
+  Corners**, or **Tab Width, Custom Corners** with the Zen-style highlight also on. The
+  Zen-style highlight alone becomes **Tab Width, Zen's Corners**. No size box is
+  changed, so a size you typed but had switched off is still there when you use it.
+  Your old choices win over the defaults Sine writes when it builds its settings page,
+  which can happen first; the old checkboxes are cleared only after they have been
+  carried over. If Sine's settings are open while this happens (as when you update the
+  mod from them), they show the new choices at once. Every size draws as before,
+  including several values (`4px / 12px`) and blank, invalid or keyword sizes.
+- README reorganised: features first, Install at the end.
+- The original author's stylesheet is unchanged. Its rules keyed to the old
+  checkboxes stay in the file and are idle once those are cleared. Without Sine's
+  JavaScript setting nothing is moved; old roundness settings keep working from
+  `about:config`.
+
 ## 1.0.7 (2026-12-07)
 
 - New setting **Use Zen's Narrower, Rounder Highlight on the New Tab Button**

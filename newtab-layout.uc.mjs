@@ -3,9 +3,12 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 /* Gecko needs author-origin ::part sizing for the native shadow slot.
  * Section scrolling keeps native input behavior through the shared support below.
- * No preferences, tabs, folders, or native methods are changed by this module.
+ * No tabs, folders, or native methods are changed by this module. The only
+ * preferences it writes are this mod's own dropdowns, once, in migrateSettings(),
+ * which also shows the new values in an open Sine settings page.
  */
 (() => {
+  try { migrateSettings(globalThis.Services?.prefs); } catch (error) { console.error(error); }
   const key = "__evenBetterNewTabSlotSizing";
   window[key]?.destroy();
   const query = "(-moz-pref(\"zen.tabs.vertical\")) and (-moz-pref(\"btrnewtab.sticky\")) and (-moz-pref(\"zen.view.show-newtab-button-top\"))";
@@ -64,6 +67,80 @@
       button.removeAttribute(attribute);
     }
   }
+// 1.0.8 replaced the checkbox-and-size pairs with one dropdown per thing. This
+// carries a choice made in 1.0.7 over to the new dropdowns so nobody's sidebar
+// looks different after the update, then clears the old checkboxes so the
+// original rules that read them stay idle. Each old choice has a dropdown value
+// that draws exactly what 1.0.7 drew, with Keep in View on or off, so it never
+// writes a corner size: every size box keeps what the user typed, used or not,
+// and Sine's size variables (built before this runs) stay right.
+// The old checkboxes decide. Sine writes each dropdown's default as soon as its
+// settings page is built, which can happen before this runs, so a dropdown that
+// holds its default is overwritten. A dropdown that holds anything else was set
+// by the user in 1.0.8 and is kept. Nothing is cleared before it has been
+// carried over, and once the old checkboxes are gone there is nothing left to
+// do, so it is safe in every window and on every load.
+function migrateSettings(prefs) {
+  if (!prefs) return;
+  const written = new Map();
+  const write = (name, value) => { prefs.setStringPref(name, value); written.set(name, value); };
+  const set = name => prefs.prefHasUserValue(name);
+  const on = name => set(name) && prefs.getBoolPref(name, false);
+  const fresh = (name, fallback) => !set(name) || prefs.getStringPref(name, fallback) === fallback;
+  const PRESETS = new Map([['0', '0px'], ['0px', '0px'], ['4px', '4px'], ['8px', '8px']]);
+  for (const kind of ['btrtabs', 'btrfolders']) {
+    const old = kind + '.enable-border-radius', next = kind + '.corners';
+    if (!set(old)) continue;
+    if (on(old) && fresh(next, 'zen')) {
+      const size = prefs.getStringPref(kind + '.border-radius', '8px').trim();
+      write(next, PRESETS.get(size) ?? 'custom');
+    }
+    prefs.clearUserPref(old);
+  }
+  // 1.0.7's New Tab Button: its own corners (custom) everywhere, and, kept in
+  // view, Zen's narrower highlight (zen-hover: the tabs' width with Zen's
+  // corners). The four combinations are the four Highlight choices.
+  const custom = 'btrnewtab.enable-border-radius', zen = 'btrnewtab.zen-hover';
+  if (set(custom) || set(zen)) {
+    if ((on(custom) || on(zen)) && fresh('btrnewtab.highlight', 'wide')) {
+      write('btrnewtab.highlight', on(custom) ? (on(zen) ? 'tabs-custom' : 'custom') : 'tabs');
+    }
+    prefs.clearUserPref(custom);
+    prefs.clearUserPref(zen);
+  }
+  try { showInOpenSettings(written); } catch (error) { console.error(error); }
+}
+
+// Sine's settings page sets the value a dropdown shows only when it builds the
+// page; it does not follow later changes. Mods are usually updated from that
+// page, so it is often open when the migration runs. Show the new values there
+// at once: the label and value as Sine sets them, and, because the menu is
+// already on the page (Sine sets those before it attaches the menu, when the
+// menu picks its item), the selected item too. This
+// happens before the script can be loaded again, so a second load straight
+// after, which finds nothing left to migrate, can't lose it.
+function showInOpenSettings(written) {
+  const wm = globalThis.Services?.wm;
+  if (!written.size || typeof wm?.getEnumerator !== 'function') return;
+  const docs = [];
+  for (const win of wm.getEnumerator(null)) {
+    if (win.document) docs.push(win.document);
+    for (const browser of win.gBrowser?.browsers ?? []) {
+      try { if (browser.contentDocument) docs.push(browser.contentDocument); } catch {}
+    }
+  }
+  for (const doc of docs) {
+    for (const [name, value] of written) {
+      const list = doc.getElementById?.(name.replaceAll('.', '-'))?.querySelector('menulist');
+      const item = list && [...list.querySelectorAll('menuitem')].find(i => i.getAttribute('value') === value);
+      if (!item) continue;
+      list.setAttribute('label', item.getAttribute('label'));
+      list.setAttribute('value', value);
+      list.selectedItem = item;
+    }
+  }
+}
+
 // Both mods share one set of listeners; unloading either keeps the other alive.
 // The native selection reveal is gated on the outer scroller overflowing, which
 // is false once these mods use section scrollers. No keyboard/drop handlers are
