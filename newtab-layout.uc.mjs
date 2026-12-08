@@ -4,10 +4,13 @@
 /* Gecko needs author-origin ::part sizing for the native shadow slot.
  * Section scrolling keeps native input behavior through the shared support below.
  * No tabs, folders, or native methods are changed by this module. The only
- * preferences it writes are this mod's own, once, in migrateSettings().
+ * preferences it writes are this mod's own, once, in migrateSettings(); if that
+ * writes a corner size it asks Sine to refresh its size variables, as Sine's own
+ * settings page does after a change.
  */
 (() => {
-  try { migrateSettings(globalThis.Services?.prefs); } catch (error) { console.error(error); }
+  let wroteSize = false;
+  try { wroteSize = migrateSettings(globalThis.Services?.prefs); } catch (error) { console.error(error); }
   const key = "__evenBetterNewTabSlotSizing";
   window[key]?.destroy();
   const query = "(-moz-pref(\"zen.tabs.vertical\")) and (-moz-pref(\"btrnewtab.sticky\")) and (-moz-pref(\"zen.view.show-newtab-button-top\"))";
@@ -37,6 +40,22 @@
   // rendered position is still wrong after native startup and layout settle.
   const ready = window.gZenStartup?.promiseInitialized
     ?? window.gZenWorkspaces?.promiseInitialized ?? Promise.resolve();
+  // Sine turns size boxes into CSS variables when a window opens, before this
+  // runs, and again when a setting changes on its page. A size the migration
+  // wrote needs the same refresh to show now rather than after a restart.
+  // Sine's API appears only after mod scripts have run, so wait for it (20 s at
+  // most, and not after unload).
+  if (wroteSize) {
+    let tries = 80;
+    const refresh = () => {
+      if (!alive) return;
+      const rebuild = window.SineAPI?.manager?.rebuildMods;
+      if (typeof rebuild === 'function') {
+        Promise.resolve().then(() => rebuild.call(window.SineAPI.manager, false, false)).catch(() => {});
+      } else if (--tries > 0) setTimeout(refresh, 250);
+    };
+    setTimeout(refresh, 0);
+  }
   ready.then(() => {
     if (!alive) return;
     startupFrame = requestAnimationFrame(() => {
@@ -66,33 +85,51 @@
       button.removeAttribute(attribute);
     }
   }
-// 1.0.8 replaced the checkbox-and-size pairs with one dropdown per thing. Moves a
-// choice made in an older version to the new dropdown, then clears the old
-// checkbox so its original rules stay idle. Leaves a dropdown the user already
-// set alone. Safe to run in every window and on every load: once the old
-// checkboxes are cleared there is nothing left to do.
+// 1.0.8 replaced the checkbox-and-size pairs with one dropdown per thing. This
+// carries a choice made in 1.0.7 over to the new dropdowns so nobody's sidebar
+// looks different after the update, then clears the old checkboxes so the
+// original rules that read them stay idle.
+// The old checkboxes decide. Sine writes each dropdown's default as soon as its
+// settings page is built, which can happen before this runs, so a dropdown that
+// holds its default is overwritten. A dropdown that holds anything else was set
+// by the user in 1.0.8 and is kept. Nothing is cleared before it has been
+// carried over, and once the old checkboxes are gone there is nothing left to
+// do, so it is safe in every window and on every load. Returns true when it
+// wrote a corner size.
 function migrateSettings(prefs) {
-  if (!prefs) return;
+  if (!prefs) return false;
   const set = name => prefs.prefHasUserValue(name);
   const on = name => set(name) && prefs.getBoolPref(name, false);
+  const fresh = (name, fallback) => !set(name) || prefs.getStringPref(name, fallback) === fallback;
   const PRESETS = new Map([['0', '0px'], ['0px', '0px'], ['4px', '4px'], ['8px', '8px']]);
   for (const kind of ['btrtabs', 'btrfolders']) {
     const old = kind + '.enable-border-radius', next = kind + '.corners';
     if (!set(old)) continue;
-    if (on(old) && !set(next)) {
+    if (on(old) && fresh(next, 'zen')) {
       const size = prefs.getStringPref(kind + '.border-radius', '8px').trim();
       prefs.setStringPref(next, PRESETS.get(size) ?? 'custom');
     }
     prefs.clearUserPref(old);
   }
+  // 1.0.7's New Tab Button, kept in view: its own corners (custom) and Zen's
+  // narrower highlight (zen-hover: the tabs' width and Zen's 14px corners) could
+  // be combined. Not kept in view, only the corners did anything.
   const custom = 'btrnewtab.enable-border-radius', zen = 'btrnewtab.zen-hover';
-  if (set(custom) || set(zen)) {
-    if (!set('btrnewtab.highlight') && (on(custom) || on(zen))) {
-      prefs.setStringPref('btrnewtab.highlight', on(custom) ? 'custom' : 'tabs');
+  if (!set(custom) && !set(zen)) return false;
+  let wroteSize = false;
+  if ((on(custom) || on(zen)) && fresh('btrnewtab.highlight', 'wide')) {
+    let highlight = on(custom) ? (on(zen) ? 'tabs-custom' : 'custom') : 'tabs';
+    if (highlight === 'tabs' && prefs.getStringPref('btrtabs.corners', 'zen') !== 'zen') {
+      // "Like the Tabs" now follows Tab Corners; 1.0.7 kept Zen's corners here.
+      highlight = 'tabs-custom';
+      prefs.setStringPref('btrnewtab.border-radius', '14px');
+      wroteSize = true;
     }
-    prefs.clearUserPref(custom);
-    prefs.clearUserPref(zen);
+    prefs.setStringPref('btrnewtab.highlight', highlight);
   }
+  prefs.clearUserPref(custom);
+  prefs.clearUserPref(zen);
+  return wroteSize;
 }
 
 // Both mods share one set of listeners; unloading either keeps the other alive.

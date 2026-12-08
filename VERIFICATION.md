@@ -6,7 +6,8 @@
 
 Disposable Zen `1.25.1b` on Linux (Xvfb, pinned Sine fixture), light theme unless
 stated, sidebar 280 px, 44 staged local tabs (3 pinned) and a staged folder. Run with
-`tools/readme_screenshots.py corners`, `preview` and `migration`.
+`tools/readme_screenshots.py corners`, `preview` and `migration`, and
+`tools/upgrade_check.py`.
 
 - Zen's own corners with every choice at its default: tabs 14 px, folder rows 14 px;
   the kept-in-view button 8 px, x 4-276 (Wide), tab highlights x 9-271.
@@ -15,29 +16,42 @@ stated, sidebar 280 px, 44 staged local tabs (3 pinned) and a staged folder. Run
   row's `::before`. Essentials kept Zen's corners with Tab Corners on Square.
 - New Tab Button Highlight, kept in view: Wide 8 px at x 4-276; Like the Tabs Below
   It 14 px at x 9-271 (the tab's box), and 4 px when Tab Corners is 4 px; Custom
-  Corners 12 px at x 4-276. Not kept in view (Zen's own button, x 11-269): Wide 14 px,
-  Like the Tabs Below It 14 px and 4 px with Tab Corners 4 px, width unchanged;
-  Custom Corners 12 px.
-- Settings preview against the real sidebar in five combinations (defaults; tabs
+  Corners 12 px at x 4-276; Tab Width, Custom Corners 12 px at x 9-271. Not kept in
+  view (Zen's own button, x 11-269): Wide 14 px, Like the Tabs Below It 14 px and 4 px
+  with Tab Corners 4 px, width unchanged; both Custom Corners choices 12 px, width
+  unchanged.
+- Settings preview against the real sidebar in seven combinations (defaults; tabs
   999 px with Like the Tabs; folders 4 px with Custom Corners 12 px; tabs Custom
-  6 px; not kept in view with tabs 4 px and Like the Tabs): the drawn + button, tab
-  and folder had the same left offset, width, height and corner as the real ones in
-  every case. Colours (hover, selected tab, background, text) equal the real computed
-  values in light and dark Zen; light-mode screen pixels match the sidebar's (233,
-  217 hover, 246/249/251 selected). With no folder in the sidebar the folder row is
-  left out.
+  6 px; not kept in view with tabs 4 px and Like the Tabs; uneven corners, tabs
+  `4px 12px`, folders `2px 14px 6px 0`, button Tab Width with `3px 10px`, kept in view
+  and not): the drawn + button, tab and folder had the same left offset, width, height
+  and all four corners as the real ones in every case. Colours (hover, selected tab,
+  background, text) equal the real computed values in light and dark Zen; light-mode
+  screen pixels match the sidebar's (233, 217 hover, 246/249/251 selected). The
+  folder's fill and the position of its name equal the real folder's with the real
+  pointer on it, in light and dark. Zen's folder icon is not drawn. With no folder in
+  the sidebar the folder row is left out.
 - Sine bug found: with the size boxes conditioned on their dropdowns, Sine's dialog
   still showed all three on first opening (it runs the condition check before the
   row is on the page). With `settings-preview.uc.js` they are hidden at first and
   the Tab Corner Size box appears when Tab Corners is set to Custom Size.
 - Migration on a real startup with 1.0.7 prefs (tabs custom 18px, folders custom
-  4px, Zen-style highlight on): Tab Corners Custom with 18px kept, Folder Corners
-  4 px, highlight Like the Tabs Below It, old checkboxes cleared; the tab drew 18 px
-  and the button followed it (18 px).
+  4px, Zen-style highlight on) and the dropdown defaults Sine writes already set (as
+  if its page had been built first): Tab Corners Custom with 18px kept, Folder
+  Corners 4 px, highlight Tab Width, Custom Corners with 14px, old checkboxes cleared.
+  The tab drew 18 px; the button drew 14 px at the tab's width, as in 1.0.7.
+- `tools/upgrade_check.py`: 20 combinations of 1.0.7 settings (own button corners,
+  Zen-style highlight, kept in view, each on and off, with and without custom tab and
+  folder corners, plus four tab/folder sizes including uneven ones), first in Zen
+  with 1.0.7 and then with 1.0.8, where Sine built its settings page (writing all
+  three dropdown defaults) before each migration. Button box and corners, tab box
+  and corners, folder `::before`/`::after` corners, folder icon and name positions
+  and the folder's group corners were identical to 1.0.7 in all 20, and unchanged by
+  a second load of the script.
 - The settings script loaded a second time into the same page leaves one preview and
-  one style; unloading it removes both.
-- `python -m unittest` (17) and the Node runtime tests (21, including the migration
-  cases) pass.
+  one style; unloading it removes both and the display it set on the size boxes.
+- `python -m unittest` (17) and the Node runtime tests (24, including every 1.0.7
+  combination, defaults written first, and a second run) pass.
 - Not tested: real Windows window geometry, a workspace with a gradient theme (the
   preview copies the background layer's colour and gradient, unmeasured), the Zen
   1.25 separate settings window (checked in the about:preferences tab), and use next

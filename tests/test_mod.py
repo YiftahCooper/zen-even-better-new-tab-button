@@ -88,7 +88,7 @@ UPSTREAM_PREFERENCES = [
 # and 8px default) and show only for "custom". Upstream's plus-animation checkbox
 # keeps its property, type and default.
 CORNER_OPTIONS = ["zen", "0px", "4px", "8px", "999px", "custom"]
-HIGHLIGHT_OPTIONS = ["wide", "tabs", "custom"]
+HIGHLIGHT_OPTIONS = ["wide", "tabs", "custom", "tabs-custom"]
 REMOVED_PROPERTIES = {
     "btrnewtab.enable-border-radius", "btrtabs.enable-border-radius",
     "btrfolders.enable-border-radius", "btrnewtab.zen-hover",
@@ -150,7 +150,8 @@ class UpstreamPreservationTests(unittest.TestCase):
                 size = by_property[kind + ".border-radius"]
                 old = upstream[kind + ".border-radius"]
                 self.assertEqual((size["type"], size["defaultValue"]), (old["type"], old["defaultValue"]))
-                self.assertEqual(size["conditions"], [{"if": {"property": dropdown, "value": "custom"}}])
+                uses_size = ["custom", "tabs-custom"] if kind == "btrnewtab" else ["custom"]
+                self.assertEqual(size["conditions"], [{"if": {"property": dropdown, "value": v}} for v in uses_size])
         for p in preferences:
             labels = [p["label"]] + [o["label"] for o in p.get("options", [])]
             for label in labels:
@@ -166,11 +167,14 @@ class UpstreamPreservationTests(unittest.TestCase):
         self.assertNotIn('enable-border-radius")', extension)
         tabs = extension.index('@media (-moz-pref("btrnewtab.highlight", "tabs"))',
                                extension.index('@media (-moz-pref("btrnewtab.sticky"))'))
-        custom = extension.index('@media (-moz-pref("btrnewtab.highlight", "custom"))', tabs)
-        block = extension[tabs:custom]
-        self.assertIn("border-radius: var(--btrntb-tab-radius, var(--border-radius-medium, 14px)) !important", block)
+        width = extension.index('@media (-moz-pref("btrnewtab.highlight", "tabs")) or (-moz-pref("btrnewtab.highlight", "tabs-custom"))', tabs)
+        custom = extension.index('@media (-moz-pref("btrnewtab.highlight", "custom")) or (-moz-pref("btrnewtab.highlight", "tabs-custom"))', width)
+        self.assertIn("border-radius: var(--btrntb-tab-radius, var(--border-radius-medium, 14px)) !important", extension[tabs:width])
+        # The tab width is shared by "Like the Tabs" and "Tab Width, Custom Corners".
+        block = extension[width:custom]
         self.assertIn('[zen-sidebar-expanded="true"]', block)
         self.assertIn("margin-inline: calc(var(--zen-toolbox-padding, 5px) + 4px) !important", block)
+        self.assertNotIn("border-radius", block)
 
     def test_every_corner_choice_sets_a_radius_and_opens_the_gate(self):
         css = CSS_PATH.read_text(encoding="utf-8")
@@ -495,7 +499,7 @@ class ExternalButtonCssContractTests(unittest.TestCase):
 
     def test_external_button_receives_the_custom_corner_size(self):
         radius_media = re.search(
-            r'@media \(-moz-pref\("btrnewtab\.highlight", "custom"\)\)\s*\{\s*'
+            r'@media \(-moz-pref\("btrnewtab\.highlight", "custom"\)\) or \(-moz-pref\("btrnewtab\.highlight", "tabs-custom"\)\)\s*\{\s*'
             r'#vertical-tabs-newtab-button\.toolbarbutton-1\s*\{([^{}]*)\}',
             self.extension,
             re.DOTALL,

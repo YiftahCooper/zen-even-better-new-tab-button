@@ -14,9 +14,16 @@ Since 1.0.8 the settings window has one control per thing (the owner's rule of
 `btrnewtab.zen-hover` checkbox are gone from the window; `btrtabs.corners`,
 `btrfolders.corners` and `btrnewtab.highlight` (string dropdowns, matched in CSS
 with `-moz-pref(name, value)`) replace them. Upstream's three `*.border-radius`
-string prefs stay as the Custom size boxes, shown only for `custom`.
-`migrateSettings()` in `newtab-layout.uc.mjs` moves old values once and clears the
-old checkboxes, which leaves upstream's rules that key on them idle. The upstream CSS
+string prefs stay as the Custom size boxes, shown only for `custom` (and, for the
+button, `tabs-custom`). `migrateSettings()` in `newtab-layout.uc.mjs` moves old values
+once and clears the old checkboxes, which leaves upstream's rules that key on them
+idle. The old checkboxes decide: Sine writes each dropdown's default when it builds
+its settings page, possibly before the first run, so a dropdown holding its default
+is overwritten; one holding anything else was set by the user and is kept. When it
+writes a size (`btrnewtab.border-radius: 14px`, for the Zen-style highlight with
+custom tab corners), it waits for `SineAPI` (defined after mod scripts run) and calls
+`SineAPI.manager.rebuildMods(false, false)`, as Sine's page does after a change, so
+the size variable is current without a restart. The upstream CSS
 is untouched; the new rules live in the extension.
 
 The small JavaScript module supplies a Gecko shadow-slot sizing rule and
@@ -60,7 +67,11 @@ touches another Zen profile. It also has three checks that print PASS or FAIL:
 `corners` (every corner and highlight choice against the real sidebar, kept in view
 and not), `preview` (the settings preview against the real sidebar in five setting
 combinations, its colours in light and dark, and the size boxes' visibility) and
-`migration` (run on its own; starts Zen with 1.0.7 settings).
+`migration` (run on its own; starts Zen with 1.0.7 settings and the dropdown defaults
+Sine writes, as if its page had been built first). `tools/upgrade_check.py` runs Zen
+with 1.0.7 (from `main`) and then this checkout for 20 combinations of old settings,
+building Sine's settings page before each migration, and checks that the button, a
+tab and a folder measure the same in both.
 
 ## Release checklist
 

@@ -60,7 +60,7 @@ function fixture({ sine = true, startupPromise = Promise.resolve(), legacyStartu
     documentElement: { appendChild(element) { styles.add(element); } },
   };
   const gBrowser = { selectedTab: null };
-  const context = vm.createContext({ window, document, gBrowser, Services, console,
+  const context = vm.createContext({ window, document, gBrowser, Services, console, setTimeout,
     getComputedStyle(element) {
       assert.equal(element, button);
       return { position: 'absolute', positionAnchor: '--btrnewtab-active-normal', marginBlockEnd: marginEnd };
@@ -353,10 +353,15 @@ function userPrefs(values = {}) {
 }
 
 function migrated(values) {
-  const prefs = userPrefs(values);
-  fixture({ Services: { prefs } }).load();
+  const prefs = userPrefs(values), f = fixture({ Services: { prefs } });
+  f.load();
+  for (const fn of f.unloads) fn();
   return Object.fromEntries(prefs.store);
 }
+
+// The dropdown defaults Sine writes when it builds the settings page, which can
+// happen before the script's first run in 1.0.8.
+const SINE_DEFAULTS = { 'btrtabs.corners': 'zen', 'btrfolders.corners': 'zen', 'btrnewtab.highlight': 'wide' };
 
 test('1.0.8 migration moves old roundness and highlight choices to the dropdowns', () => {
   assert.deepEqual(migrated({}), {});
@@ -372,23 +377,96 @@ test('1.0.8 migration moves old roundness and highlight choices to the dropdowns
     { 'btrfolders.border-radius': '0', 'btrfolders.corners': '0px' });
   // A checkbox switched on and off again just goes.
   assert.deepEqual(migrated({ 'btrtabs.enable-border-radius': false, 'btrnewtab.zen-hover': false }), {});
-  // New Tab button: own corners win over the Zen-style highlight, as they did.
-  assert.deepEqual(migrated({ 'btrnewtab.zen-hover': true }), { 'btrnewtab.highlight': 'tabs' });
-  assert.deepEqual(migrated({ 'btrnewtab.enable-border-radius': true, 'btrnewtab.border-radius': '12px' }),
-    { 'btrnewtab.border-radius': '12px', 'btrnewtab.highlight': 'custom' });
-  assert.deepEqual(migrated({ 'btrnewtab.enable-border-radius': true, 'btrnewtab.zen-hover': true }),
-    { 'btrnewtab.highlight': 'custom' });
 });
 
-test('migration keeps a dropdown already set and runs only once', () => {
+test('every 1.0.7 New Tab Button combination keeps its look', () => {
+  // 1.0.7, kept in view: custom = own corners, wide; zen-hover = tab width and
+  // Zen's corners; both = tab width and own corners. Not kept in view only the
+  // corners counted, and each result below gives the same corners there too.
+  const cases = [
+    [{ 'btrnewtab.zen-hover': true }, { 'btrnewtab.highlight': 'tabs' }],
+    [{ 'btrnewtab.enable-border-radius': true, 'btrnewtab.border-radius': '12px' },
+      { 'btrnewtab.border-radius': '12px', 'btrnewtab.highlight': 'custom' }],
+    [{ 'btrnewtab.enable-border-radius': true, 'btrnewtab.zen-hover': true, 'btrnewtab.border-radius': '12px' },
+      { 'btrnewtab.border-radius': '12px', 'btrnewtab.highlight': 'tabs-custom' }],
+    // Zen-style highlight with rounder or squarer tabs: 1.0.7 kept Zen's 14px on
+    // the button, so it gets the tab width with 14px corners, not the tabs' corners.
+    [{ 'btrnewtab.zen-hover': true, 'btrtabs.enable-border-radius': true, 'btrtabs.border-radius': '4px' },
+      { 'btrtabs.border-radius': '4px', 'btrtabs.corners': '4px', 'btrnewtab.border-radius': '14px', 'btrnewtab.highlight': 'tabs-custom' }],
+    [{ 'btrnewtab.zen-hover': true, 'btrnewtab.enable-border-radius': false }, { 'btrnewtab.highlight': 'tabs' }],
+    [{ 'btrnewtab.zen-hover': false, 'btrnewtab.enable-border-radius': true, 'btrnewtab.border-radius': '3px' },
+      { 'btrnewtab.border-radius': '3px', 'btrnewtab.highlight': 'custom' }],
+  ];
+  for (const [before, after] of cases) {
+    assert.deepEqual(migrated(before), after, JSON.stringify(before));
+    // The same when Sine wrote its defaults first.
+    const withDefaults = migrated({ ...SINE_DEFAULTS, ...before });
+    assert.deepEqual(withDefaults, { ...SINE_DEFAULTS, ...after }, 'defaults first: ' + JSON.stringify(before));
+  }
+});
+
+test('old choices win over defaults Sine wrote before the first run', () => {
+  // The case from review: an 18px custom tab radius must not fall back to Zen's.
+  assert.deepEqual(migrated({ ...SINE_DEFAULTS, 'btrtabs.enable-border-radius': true, 'btrtabs.border-radius': '18px' }),
+    { ...SINE_DEFAULTS, 'btrtabs.corners': 'custom', 'btrtabs.border-radius': '18px' });
+  assert.deepEqual(migrated({ ...SINE_DEFAULTS, 'btrfolders.enable-border-radius': true, 'btrfolders.border-radius': '8px' }),
+    { ...SINE_DEFAULTS, 'btrfolders.corners': '8px', 'btrfolders.border-radius': '8px' });
+  // Old checkboxes that were off leave the dropdowns as they are.
+  assert.deepEqual(migrated({ ...SINE_DEFAULTS, 'btrtabs.enable-border-radius': false, 'btrnewtab.zen-hover': false }), SINE_DEFAULTS);
+  // A dropdown holding something other than its default was set in 1.0.8 by the
+  // user (Sine only ever writes the default), so it stays.
   assert.deepEqual(migrated({ 'btrtabs.enable-border-radius': true, 'btrtabs.corners': '999px',
-    'btrnewtab.zen-hover': true, 'btrnewtab.highlight': 'wide' }),
-  { 'btrtabs.corners': '999px', 'btrnewtab.highlight': 'wide' });
-  const prefs = userPrefs({ 'btrtabs.enable-border-radius': true, 'btrtabs.border-radius': '6px' });
-  const f = fixture({ Services: { prefs } }); f.load();
-  prefs.store.set('btrtabs.corners', 'zen');           // the user then picks Zen's Default
-  f.load();                                           // a second window or a Sine reload
-  assert.deepEqual(Object.fromEntries(prefs.store), { 'btrtabs.border-radius': '6px', 'btrtabs.corners': 'zen' });
+    'btrnewtab.zen-hover': true, 'btrnewtab.highlight': 'custom' }),
+  { 'btrtabs.corners': '999px', 'btrnewtab.highlight': 'custom' });
+});
+
+test('migration runs once: a second run changes nothing', () => {
+  for (const start of [
+    { ...SINE_DEFAULTS, 'btrtabs.enable-border-radius': true, 'btrtabs.border-radius': '6px',
+      'btrnewtab.enable-border-radius': true, 'btrnewtab.zen-hover': true },
+    { 'btrnewtab.zen-hover': true, 'btrfolders.enable-border-radius': true },
+  ]) {
+    const prefs = userPrefs(start);
+    const f = fixture({ Services: { prefs } }); f.load();
+    const first = Object.fromEntries(prefs.store);
+    assert.ok(!Object.keys(first).some(k => /enable-border-radius|zen-hover/.test(k)), 'old checkboxes cleared');
+    f.load();                                           // a second window or a Sine reload
+    assert.deepEqual(Object.fromEntries(prefs.store), first);
+    prefs.store.set('btrtabs.corners', 'zen');          // the user then picks Zen's Default
+    prefs.store.set('btrnewtab.highlight', 'wide');
+    f.load();
+    assert.equal(prefs.store.get('btrtabs.corners'), 'zen');
+    assert.equal(prefs.store.get('btrnewtab.highlight'), 'wide');
+  }
+});
+
+test('a corner size the migration writes reaches Sine variables without a restart', async () => {
+  for (const [start, rebuilds] of [
+    [{ 'btrnewtab.zen-hover': true, 'btrtabs.enable-border-radius': true, 'btrtabs.border-radius': '4px' }, 1],
+    [{ 'btrnewtab.zen-hover': true }, 0],
+    [{}, 0],
+  ]) {
+    const prefs = userPrefs(start), calls = [];
+    const f = fixture({ Services: { prefs } });
+    f.window.SineAPI = { manager: { rebuildMods: (...a) => { calls.push(a); return Promise.resolve(); } } };
+    f.load();
+    await new Promise(r => setTimeout(r, 20));
+    assert.deepEqual(calls, Array(rebuilds).fill([false, false]), JSON.stringify(start));
+  }
+  // Sine's API can appear after the script has run.
+  const prefs = userPrefs({ 'btrnewtab.zen-hover': true, 'btrtabs.enable-border-radius': true }), calls = [];
+  const late = fixture({ Services: { prefs } });
+  late.load();
+  await new Promise(r => setTimeout(r, 300));
+  late.window.SineAPI = { manager: { rebuildMods: (...a) => { calls.push(a); return Promise.resolve(); } } };
+  await new Promise(r => setTimeout(r, 400));
+  assert.deepEqual(calls, [[false, false]]);
+  // Without Sine's API it just goes on.
+  const f = fixture({ Services: { prefs: userPrefs({ 'btrnewtab.zen-hover': true, 'btrtabs.enable-border-radius': true }) } });
+  f.load();
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(f.styles.size, 1);
+  for (const fn of f.unloads) fn();                 // and stops waiting once unloaded
 });
 
 test('a failing preference service does not stop the layout helper', () => {

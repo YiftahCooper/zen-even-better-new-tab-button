@@ -50,13 +50,15 @@ button scrolls with the tabs, as in the original mod.
 ### The button's highlight
 
 The grey shape behind the + when you point at it. **New Tab Button Highlight** has
-three choices:
+four choices:
 
 - **Wide** (the default): wider than the tab highlights, with gently rounded corners.
 - **Like the Tabs Below It:** as wide as the tab highlights and as round as your tabs
   (Zen's own corners, or your **Tab Corners** choice).
-- **Custom Corners:** wide, with corners of the size you type in **New Tab Button
-  Corner Size** (for example `12px`; blank or invalid sizes give 8px).
+- **Wide, Custom Corners:** wide, with corners of the size you type in **New Tab
+  Button Corner Size** (for example `12px`; blank or invalid sizes give 8px).
+- **Tab Width, Custom Corners:** as wide as the tab highlights, with corners of the
+  size you type.
 
 With **Keep the New Tab Button in View** off, the button keeps Zen's own width, close
 to the tabs', and only its corners change.
@@ -97,8 +99,8 @@ you change a setting, so you can try the choices before closing the window.
 | --- | --- | --- |
 | *New Tab Button* | | |
 | Keep the New Tab Button in View | On | Keeps the + above your ordinary tabs while they scroll. [More](#the--button-stays-in-view) |
-| New Tab Button Highlight | Wide | Wide, Like the Tabs Below It, or Custom Corners. [More](#the-buttons-highlight) |
-| New Tab Button Corner Size | 8px | Shown for Custom Corners. |
+| New Tab Button Highlight | Wide | Wide, Like the Tabs Below It, Wide, Custom Corners or Tab Width, Custom Corners. [More](#the-buttons-highlight) |
+| New Tab Button Corner Size | 8px | Shown for the two Custom Corners choices. |
 | Turn the Plus When Clicked | On | The + turns a quarter turn while you hold the button down. |
 | *Tabs and Folders* | | |
 | Tab Corners | Zen's Default | How round tabs are. [More](#tab-and-folder-corners) |
@@ -107,10 +109,7 @@ you change a setting, so you can try the choices before closing the window.
 | Folder Corner Size | 8px | Shown for Custom Size. |
 
 If you set custom roundness in version 1.0.7 or earlier, the mod moves it to these
-choices the first time it starts, so your sidebar looks the same. Two exceptions: the
-old Zen-style highlight now also follows **Tab Corners**, and if you had both your own
-button corners and the Zen-style highlight, the button keeps your corners but is wide
-again.
+choices the first time it starts, so your sidebar looks the same.
 
 ## Limits and problems
 

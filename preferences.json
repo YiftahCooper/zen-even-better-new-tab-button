@@ -18,7 +18,8 @@
     "options": [
       { "value": "wide", "label": "Wide (Default)" },
       { "value": "tabs", "label": "Like the Tabs Below It" },
-      { "value": "custom", "label": "Custom Corners" }
+      { "value": "custom", "label": "Wide, Custom Corners" },
+      { "value": "tabs-custom", "label": "Tab Width, Custom Corners" }
     ]
   },
   {
@@ -28,7 +29,8 @@
     "defaultValue": "8px",
     "placeholder": "8px",
     "conditions": [
-      { "if": { "property": "btrnewtab.highlight", "value": "custom" } }
+      { "if": { "property": "btrnewtab.highlight", "value": "custom" } },
+      { "if": { "property": "btrnewtab.highlight", "value": "tabs-custom" } }
     ]
   },
   {

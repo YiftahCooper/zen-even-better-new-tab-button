@@ -9,7 +9,7 @@
  *    background behind the sidebar), so it shows
  *    exactly what the settings do there, and it redraws when a setting changes.
  *    With no measurable sidebar (no window, sidebar hidden) it stays hidden.
- * 2. Each Corner Size box shows only while its dropdown is on Custom. Sine checks
+ * 2. Each Corner Size box shows only while its dropdown uses it. Sine checks
  *    a row's condition before it adds the row to the page, so on first opening
  *    it shows every conditional row; this applies the condition once the rows
  *    exist. Sine's own observer keeps doing the same afterwards.
@@ -22,12 +22,16 @@
   window[KEY]?.stop();
   const MOD = '7f126d94-71d0-4c21-9de6-64f933edf185';
   const HTML = 'http://www.w3.org/1999/xhtml';
-  const SIZE_ROWS = [['btrnewtab-border-radius', 'btrnewtab.highlight'],
-    ['btrtabs-border-radius', 'btrtabs.corners'], ['btrfolders-border-radius', 'btrfolders.corners']];
+  // Each size box, the dropdown that shows it, and the values that use it.
+  const SIZE_ROWS = [['btrnewtab-border-radius', 'btrnewtab.highlight', ['custom', 'tabs-custom']],
+    ['btrtabs-border-radius', 'btrtabs.corners', ['custom']], ['btrfolders-border-radius', 'btrfolders.corners', ['custom']]];
+  const CORNERS = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'];
   const WATCHED = ['btrnewtab.', 'btrtabs.', 'btrfolders.', 'zen.view.', 'zen.tabs.',
     'browser.theme.', 'ui.systemUsesDarkTheme'];
   const doc = document;
   let stopped = false, preview = null, frame = 0, timer = 0;
+  // Size boxes whose display this script set: what it wrote, and what was there.
+  const touched = new Map();
 
   const el = (tag, className, text) => {
     const e = doc.createElementNS(HTML, tag);
@@ -53,8 +57,6 @@
       align-items: center; gap: 8px; padding-inline: 10px; overflow: hidden; white-space: nowrap; }
     #ebntb-preview .ebntb-plus { justify-content: center; font-size: 18px; line-height: 1; }
     #ebntb-preview .ebntb-icon { flex: none; width: 16px; height: 16px; border-radius: 4px; background: #5f95eb; }
-    #ebntb-preview .ebntb-folder-icon { flex: none; width: 14px; height: 11px; border: 1.5px solid currentColor;
-      border-radius: 2px; opacity: .8; }
   `;
   doc.documentElement.appendChild(style);
 
@@ -67,7 +69,8 @@
     const visible = e => e && e.getBoundingClientRect().width > 0;
     const box = (e, pseudo) => {
       const r = e.getBoundingClientRect(), cs = win.getComputedStyle(e, pseudo);
-      return { left: r.left - strip.left, width: r.width, height: r.height, radius: cs.borderTopLeftRadius };
+      return { left: r.left - strip.left, width: r.width, height: r.height,
+        corners: Object.fromEntries(CORNERS.map(c => [c, cs[c]])) };
     };
     const button = [d.getElementById('vertical-tabs-newtab-button'),
       ...d.querySelectorAll('#tabs-newtab-button')].find(visible);
@@ -95,17 +98,50 @@
     const shape = box(tab);
     shape.background = win.getComputedStyle(tab).backgroundColor;
     if (/^rgba\(.*, 0\)$|^transparent$/.test(shape.background)) shape.background = hover;
+    let folder = null;
+    if (label) {
+      // Zen draws a folder row's highlight with ::before; its own box sets the height.
+      folder = Object.assign(box(label, '::before'), { height: label.getBoundingClientRect().height });
+      folder.background = hoverFill(win, label, '::before');
+      // Where the folder's name starts: the text itself, not its box, which
+      // also spans the space Zen keeps for the folder icon.
+      const text = label.querySelector('.tab-group-label');
+      const range = d.createRange();
+      if (text) range.selectNodeContents(text);
+      const t = text && range.getBoundingClientRect();
+      folder.indent = t?.width ? t.left - strip.left - folder.left : 10;
+      folder.font = text ? win.getComputedStyle(text).font : tabStyle.font;
+    }
     return {
       width: strip.width, hover, behind, color: tabStyle.color, font: tabStyle.font,
-      button: box(button), tab: shape,
-      folder: label ? Object.assign(box(label, '::before'), { label: box(label) }) : null,
+      button: box(button), tab: shape, folder,
     };
+  }
+
+  // The fill of a sidebar row while the pointer is on it, read from the real row:
+  // :hover is switched on for one style read (with its fade-in turned off so the
+  // read sees the end colour) and off again before anything is drawn.
+  function hoverFill(win, e, pseudo) {
+    const IU = globalThis.InspectorUtils;
+    if (!IU?.addPseudoClassLock) return null;
+    const d = e.ownerDocument, calm = d.createElementNS(HTML, 'style');
+    calm.textContent = 'zen-folder > .tab-group-label-container, zen-folder > .tab-group-label-container::before, zen-folder > .tab-group-label-container::after { transition: none !important; }';
+    d.documentElement.appendChild(calm);
+    const targets = [e, e.closest('zen-folder')].filter(Boolean);
+    try {
+      for (const t of targets) IU.addPseudoClassLock(t, ':hover');
+      const cs = win.getComputedStyle(e, pseudo);
+      return { backgroundColor: cs.backgroundColor, backgroundImage: cs.backgroundImage };
+    } finally {
+      for (const t of targets) IU.removePseudoClassLock(t, ':hover');
+      calm.remove();
+    }
   }
 
   function row(sidebar, m, part, className, fill) {
     const r = el('div', 'ebntb-row'), s = el('div', 'ebntb-shape ' + className);
     r.style.height = part.height + 'px';
-    Object.assign(s.style, { left: part.left + 'px', width: part.width + 'px', borderRadius: part.radius, background: fill });
+    Object.assign(s.style, { left: part.left + 'px', width: part.width + 'px', background: fill }, part.corners);
     r.appendChild(s);
     sidebar.appendChild(r);
     return s;
@@ -124,9 +160,12 @@
     const t = row(sidebar, m, m.tab, '', m.tab.background);
     t.append(el('span', 'ebntb-icon'), el('span', '', 'Weekly plan'));
     if (m.folder) {
-      // Zen draws a folder row's highlight with ::before; its own box sets the height.
-      const f = row(sidebar, m, { ...m.folder, height: m.folder.label.height }, '', m.hover);
-      f.append(el('span', 'ebntb-folder-icon'), el('span', '', 'Reading'));
+      // The folder's real fill (none if it can't be read); its name where Zen
+      // puts it. Zen's folder icon is left out rather than drawn as an imitation.
+      const f = row(sidebar, m, m.folder, '', 'transparent');
+      Object.assign(f.style, m.folder.background ?? {},
+        { paddingInlineStart: Math.max(0, m.folder.indent) + 'px', font: m.folder.font });
+      f.append(el('span', '', 'Reading'));
     }
   }
 
@@ -144,9 +183,11 @@
   function syncRows() {
     const h = host();
     if (!h) return;
-    for (const [id, pref] of SIZE_ROWS) {
+    for (const [id, pref, values] of SIZE_ROWS) {
       const r = h.querySelector('#' + id);
-      if (r) r.style.display = stringPref(pref) === 'custom' ? 'flex' : 'none';
+      if (!r) continue;
+      if (!touched.has(r)) touched.set(r, { before: r.style.display });
+      r.style.display = touched.get(r).wrote = values.includes(stringPref(pref)) ? 'flex' : 'none';
     }
   }
 
@@ -188,6 +229,9 @@
     dark.removeEventListener('change', schedule);
     doc.removeEventListener('visibilitychange', schedule);
     preview?.remove(); style.remove();
+    // Put back what was on the size boxes, unless something has changed them since.
+    for (const [r, { before, wrote }] of touched) if (r.style.display === wrote) r.style.display = before;
+    touched.clear();
     window.removeEventListener('unload', api.stop);
     if (window[KEY] === api) delete window[KEY];
   } };
