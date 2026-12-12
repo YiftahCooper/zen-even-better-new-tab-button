@@ -8,7 +8,7 @@ lets you choose how round your tabs and folders are; the button's highlight foll
 </p>
 <p align="center"><em>The + button stays put while the tabs below it scroll.</em></p>
 
-*Version 1.0.9. A mod for [Zen Browser](https://zen-browser.app/), maintained by
+*Version 1.0.10. A mod for [Zen Browser](https://zen-browser.app/), maintained by
 YiftahCooper as a fork of
 [Better New Tab button](https://github.com/themaster5209/zen-better-new-tab-button)
 by themaster5209, whose look, animations and roundness options it keeps.*
@@ -17,9 +17,8 @@ by themaster5209, whose look, animations and roundness options it keeps.*
 
 ### The + button stays in view
 
-Zen puts the + button between your pinned tabs (tabs you keep) and folders at the
-top of the sidebar, and your ordinary tabs below them. Normally it scrolls away with
-the tabs. With this mod:
+By default, Zen puts the + below your pinned tabs and folders. It usually scrolls
+away with the ordinary tabs. Here’s how the mod changes that layout.
 
 - The + button stays just above your ordinary tabs. Only the ordinary tabs scroll.
 - Pinned tabs and folders stay above the button. When they get very tall, they
@@ -37,15 +36,15 @@ the tabs. With this mod:
 </p>
 <p align="center"><em>Left: a tall pinned folder scrolls on its own, and two ordinary tabs stay visible below the + button. Right: the collapsed sidebar.</em></p>
 
-This needs Zen's **+** button above the tabs, which is Zen's default: in Zen's
-settings, **Show the new tab button in the tab list** and **Keep the new tab button
-above the tabs** must both be on (older Zen versions call the second one **Move the
-new tab button to the top**).
+In Zen's settings, turn on **Show the new tab button in the tab list**.
+Leave **Keep the new tab button above the tabs** on for the layout shown
+above. Turn it off if you prefer the + at the bottom of the sidebar. In that
+position the tab list scrolls above the button.
 
 ![Zen's settings with "Keep the new tab button above the tabs" turned on](assets/zen-setting-top.png)
 
-**Keep the New Tab Button in View** (on by default) switches this off. Then the
-button scrolls with the tabs, as in the original mod.
+To let the button scroll with the tabs again, turn off **Keep the New Tab Button
+in View** in the mod settings.
 
 ### The button's highlight
 
@@ -99,7 +98,7 @@ you change a setting, so you can try the choices before closing the window.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | *New Tab Button* | | |
-| Keep the New Tab Button in View | On | Keeps the + above your ordinary tabs while they scroll. [More](#the--button-stays-in-view) |
+| Keep the New Tab Button in View | On | Keeps the + in view above or below the tabs. [More](#the--button-stays-in-view) |
 | New Tab Button Highlight | Wide | Wide or As Wide as Tabs. Its corners follow Tab Corners. Shown while the button is kept in view. [More](#the-buttons-highlight) |
 | Turn the Plus When Clicked | On | The + turns a quarter turn while you hold the button down. |
 | *Tabs and Folders* | | |
@@ -115,9 +114,6 @@ corners instead (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## Limits and problems
 
-- **Bottom position is not supported.** If Zen's + button is set to the bottom, your
-  last tab can overlap it. Put the button at the top, or switch off **Keep the New Tab
-  Button in View**.
 - **SuperPins 1.7.2.** Its setting **Keep pinned tabs at the top when scrolling** can
   also make ordinary tabs disappear below tall pinned folders. Turn that setting off,
   or use SuperPins 1.7.4 from
@@ -134,7 +130,7 @@ corners instead (see [CHANGELOG.md](CHANGELOG.md)).
   fix it. The script helps the tab areas scroll, fixes the
   button's position after Zen starts and draws the preview; it does not create or
   move tabs or connect to the internet.
-- Tested on Zen 1.25.1b (December 2026) on Linux in a fresh profile. Version 1.0.7 was
+- Tested on Zen 1.26b (December 2026) in fresh Linux profiles. Version 1.0.7 was
   also checked next to Better Zen Folders, Zen Icons and the Glance mods from
   [Zen-Mods](https://github.com/YiftahCooper/Zen-Mods), with the sidebar on the left
   and right, open and collapsed, light and dark, compact mode and a restart. Zen has

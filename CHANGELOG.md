@@ -4,6 +4,11 @@ Newest first. Test details for each version are in
 [VERIFICATION.md](VERIFICATION.md). The notes for 1.0.4 to 1.0.6 were moved here
 unchanged from the README in December 2026.
 
+## 1.0.10 (2026-12-12)
+
+- When you keep the + at the bottom, the last tab now stops above it. The
+  tab label and the + used to overlap, making both hard to see.
+
 ## 1.0.9 (2026-12-08)
 
 - The + button's highlight now takes its corners from **Tab Corners**, always: make

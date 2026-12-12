@@ -38,6 +38,13 @@ extension; a value the user typed stays in their prefs. `tools/highlight_compare
 photographs and measures the highlight for every 1.0.8 combination in 1.0.8 and in
 this checkout. The upstream CSS is untouched; the new rules live in the extension.
 
+In 1.0.10, when the + is at the bottom, the scrollbox above the button
+becomes the containing block for Zen's absolutely positioned workspace. The
+workspace now fills that width exactly because the scrollbox already includes
+the sidebar padding. This also works when SuperPins places Essentials below
+the tabs and already positions the scrollbox. Run
+`tools/readme_screenshots.py bottom` to check the last row and the + together.
+
 The small JavaScript module supplies a Gecko shadow-slot sizing rule and
 keyboard/drag-edge scrolling support. Its behavior is enabled only for vertical
 tabs with sticky mode and top placement enabled. Apart from the one-time settings

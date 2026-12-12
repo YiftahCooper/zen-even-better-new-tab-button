@@ -284,6 +284,12 @@ class ExternalButtonCssContractTests(unittest.TestCase):
             "and widens every ordinary tab by twice --zen-toolbox-padding",
         )
 
+    def test_bottom_workspace_stops_before_the_button_row(self):
+        sticky = self.extension.split('@media (-moz-pref("btrnewtab.sticky")) {', 1)[1]
+        bottom = sticky.split('@media not (-moz-pref("zen.view.show-newtab-button-top")) {', 1)[1]
+        self.assertRegex(bottom, r"#tabbrowser-arrowscrollbox\s*\{\s*position: relative !important;")
+        self.assertRegex(bottom, r"#tabbrowser-arrowscrollbox > zen-workspace\s*\{\s*width: 100% !important;")
+
     def test_native_top_preference_anchors_button_before_active_normal_tabs(self):
         top_media = re.search(
             r'@media \(-moz-pref\("zen\.view\.show-newtab-button-top"\)\)\s*\{(.*)\n\s*\}',
@@ -558,7 +564,7 @@ class MetadataContractTests(unittest.TestCase):
         self.assertEqual(theme["id"], "7f126d94-71d0-4c21-9de6-64f933edf185")
         self.assertNotEqual(theme["id"], "bada16c1-3b14-483b")
         self.assertEqual(theme["name"], "Even Better New Tab Button")
-        self.assertEqual(theme["version"], "1.0.9")
+        self.assertEqual(theme["version"], "1.0.10")
         self.assertEqual(
             theme["homepage"],
             "https://github.com/YiftahCooper/zen-even-better-new-tab-button",

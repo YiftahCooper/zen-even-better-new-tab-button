@@ -16,9 +16,10 @@ if it was copied there):
     ZENSHOT_TOOLS=<Zen-Mods>/development/tools \
         .backup-scratch/venv/bin/python tools/readme_screenshots.py [shot ...] [--full]
 
-With no shot names it captures all of them, in order. Three names are checks, not
-pictures: "corners" sets every Tab Corners, Folder Corners and New Tab Button
-Highlight choice and prints PASS or FAIL against the real sidebar, "preview" compares
+With no shot names it captures all of them, in order. Some names are checks.
+"bottom" checks that the last row and the bottom + are separate and clickable.
+"corners" sets every Tab Corners, Folder Corners and New Tab Button Highlight
+choice and prints PASS or FAIL against the real sidebar, "preview" compares
 the settings preview with the real sidebar, and "migration" (run on its own) starts
 Zen with 1.0.7 settings plus the defaults Sine writes, and checks they moved to the
 dropdowns; "migration-108" (also on its own) does the same for a 1.0.8 Custom Corners choice. tools/upgrade_check.py compared 1.0.7 and 1.0.8 for many old combinations;
@@ -179,6 +180,34 @@ def pointer(steps):
     ZEN[0].m.command('Marionette:SetContext', {'value': 'chrome'})
     ZEN[0].m.command('WebDriver:PerformActions', {'actions': [
         {'type': 'pointer', 'id': 'mouse', 'parameters': {'pointerType': 'mouse'}, 'actions': steps}]})
+
+
+def bottom(s, js, full):
+    """A stable button and a successful hit on it do not rule out a tab underneath."""
+    try:
+        for expanded in (True, False):
+            result = js("""
+                Services.prefs.setBoolPref('zen.view.show-newtab-button-top', false);
+                Services.prefs.setBoolPref('zen.view.sidebar-expanded', arguments[0]);
+                await sleep(1100);
+                const tab = [...T.normal().querySelectorAll('tab')].filter(t => t.clientHeight).at(-1);
+                tab.scrollIntoView({block:'end',behavior:'instant'});
+                await sleep(400);
+                const button = T.button(), t = T.rect(tab), b = T.rect(button);
+                const hit = r => document.elementFromPoint(r.x + r.w / 2, r.y + r.h / 2);
+                return {gap:b.y - (t.y + t.h), widthDelta:T.rect(T.normal()).w - T.sidebar().w,
+                        tabHit:tab.contains(hit(t)), buttonHit:button.contains(hit(b))};
+            """, expanded)
+            if full:
+                s.grab(SCRATCH / f'bottom-{expanded}.png')
+            if (result['gap'] < -1 or abs(result['widthDelta']) > 1
+                    or not result['tabHit'] or not result['buttonHit']):
+                raise AssertionError(f'Bottom +, expanded={expanded}: {result}')
+            print(f'PASS bottom +, expanded={expanded}', result, flush=True)
+    finally:
+        js("""Services.prefs.setBoolPref('zen.view.sidebar-expanded', true);
+              Services.prefs.setBoolPref('zen.view.show-newtab-button-top', true);
+              await sleep(1100); return true;""")
 
 
 def sticky_demo(s, js, full):
@@ -732,12 +761,12 @@ def percent(s, js, full):
               + ('' if width != 'wide' else f" (Wide: {'same' if same else 'differs, as documented'})"), flush=True)
 
 
-SHOTS = {'probe': probe, 'sticky-demo': sticky_demo, 'collapsed-sidebar': collapsed_sidebar,
+SHOTS = {'probe': probe, 'bottom': bottom, 'sticky-demo': sticky_demo, 'collapsed-sidebar': collapsed_sidebar,
          'tall-pinned': tall_pinned, 'roundness': roundness, 'hover-highlight': hover_highlight,
          'zen-setting-top': zen_setting_top,
          'mod-settings': mod_settings, 'corners': corners, 'migration': migration, 'preview': preview,
          'migration-108': migration_108, 'no-js': no_js, 'percent': percent}
-CHECKS = {'corners', 'migration', 'preview', 'migration-108', 'no-js', 'percent'}
+CHECKS = {'bottom', 'corners', 'migration', 'preview', 'migration-108', 'no-js', 'percent'}
 
 
 def main():

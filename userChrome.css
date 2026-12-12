@@ -278,6 +278,19 @@ zen-folder .tab-group-label {
         }
     }
 
+    /* Bottom placement. Size Zen's absolute workspace against the space
+       above the +. The scrollbox already includes the sidebar padding, so
+       the workspace must not add that padding to its width a second time. */
+    @media not (-moz-pref("zen.view.show-newtab-button-top")) {
+        #tabbrowser-arrowscrollbox {
+            position: relative !important;
+        }
+
+        #tabbrowser-arrowscrollbox > zen-workspace {
+            width: 100% !important;
+        }
+    }
+
     @media (-moz-pref("zen.view.show-newtab-button-top")) {
         #tabbrowser-arrowscrollbox > zen-workspace[active="true"] >
         arrowscrollbox.workspace-arrowscrollbox {

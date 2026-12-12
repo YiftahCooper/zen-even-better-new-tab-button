@@ -1,6 +1,20 @@
 # Verification record
 
-## Current candidate: version 1.0.9
+## Version 1.0.10 (12 December 2026)
+
+Bottom placement now reserves a separate row for the +. Earlier versions could
+pass a click test while still drawing a tab under the button.
+
+- In disposable Zen 1.26b on Linux, `tools/readme_screenshots.py bottom --full`
+  placed the last tab 2 CSS pixels above the button with the sidebar expanded
+  and collapsed. Both hit targets worked and the list matched the sidebar width.
+- Real clicks and address entry worked from an open folder, both with this mod
+  alone and with the other sidebar mods. With SuperPins 1.7.4 and three
+  Essentials below the button, the new tab ended 7 CSS pixels above the +.
+- The top placement, corner and preview checks still passed. These checks used
+  a private virtual screen. Windows and everyday profiles were outside the test.
+
+## Version 1.0.9
 
 ### The + highlight follows Tab Corners (2026-12-08)
 

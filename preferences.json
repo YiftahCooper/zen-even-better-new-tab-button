@@ -6,7 +6,7 @@
   {
     "type": "checkbox",
     "property": "btrnewtab.sticky",
-    "label": "Keep the New Tab Button in View\nThe + button stays above your ordinary tabs while they scroll. Off: it scrolls away with them.",
+    "label": "Keep the New Tab Button in View\nThe + button stays in view above or below the tabs, following your Zen setting. Turn this off to let it scroll with the tabs.",
     "defaultValue": true
   },
   {
