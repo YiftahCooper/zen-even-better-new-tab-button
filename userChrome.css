@@ -168,6 +168,15 @@ zen-folder .tab-group-label {
     }
 }
 
+/* Zen already fills the collapsed sidebar. The upstream 4px margins on
+   both sides widen a 48px tab to 56px and add a horizontal scrollbar. */
+@media (-moz-pref("zen.tabs.vertical")) {
+    :root:not([zen-sidebar-expanded="true"])
+    .tabbrowser-tab:not(.zen-essentials-container .tabbrowser-tab) .tab-background {
+        margin-inline: 0 !important;
+    }
+}
+
 /* Zen uses this same class for a split tab and a folder's entire child
    list. Rounding the list clips icons, labels and clicks at both ends.
    Keep the rows rounded, including with upstream's old checkbox. */

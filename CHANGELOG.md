@@ -4,6 +4,11 @@ Newest first. Test details for each version are in
 [VERIFICATION.md](VERIFICATION.md). The notes for 1.0.4 to 1.0.6 were moved here
 unchanged from the README in December 2026.
 
+## 1.0.13 (2026-12-12)
+
+- Collapsed sidebar icons stay centered. Tab highlights no longer widen the
+  list or add a horizontal scrollbar.
+
 ## 1.0.12 (2026-12-12)
 
 - Turning off the New Tab button in Zen now hides it in both positions.

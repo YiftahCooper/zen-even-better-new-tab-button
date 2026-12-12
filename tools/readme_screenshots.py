@@ -21,8 +21,8 @@ With no shot names it captures all of them, in order. Some names are checks.
 "press" holds a mouse button near each end of the + until the animation
 finishes and checks that releasing it opens the New Tab prompt.
 "folder-edges" checks the first and last icons in fully rounded nested folders.
-"short-sidebar" checks 12 Essentials, a tall folder and the button in a short
-window. Run this check on its own as it changes the disposable layout.
+"short-sidebar" checks 12 Essentials, a tall folder, tab widths and the button
+in a short window. Run it on its own as it changes the disposable layout.
 "corners" sets every Tab Corners, Folder Corners and New Tab Button Highlight
 choice and prints PASS or FAIL against the real sidebar, "preview" compares
 the settings preview with the real sidebar, and "migration" (run on its own) starts
@@ -105,6 +105,7 @@ PREFS = {
     'ui.systemUsesDarkTheme': 0, 'layout.css.prefers-color-scheme.content-override': 1,
     'browser.theme.content-theme': 1, 'browser.theme.toolbar-theme': 1,
     'sine.is-cosine': False,
+    'zen.developer-mode.show-callout': False,  # keep the welcome panel out of the sidebar
     'browser.chrome.toolbar_tips': False,  # no tooltip over the hovered + button
     'ui.click_hold_context_menus.delay': 30000,  # holding + must not open the container menu
     'zen.view.sidebar-expanded': True,
@@ -323,7 +324,7 @@ def collapsed_sidebar(s, js, full):
           const n = T.normal(); n.scrollTop = (n.scrollHeight - n.clientHeight) / 2; await sleep(500); return 1;''')
     r = js('''const s = T.sidebar(), p = T.pinned().getBoundingClientRect(), n = T.normal().getBoundingClientRect();
               return {x: s.x, w: s.w, top: p.top, bottom: n.bottom};''')
-    grab(s, 'collapsed-sidebar.png', (r['x'], r['top'] - 12, r['w'], min(r['bottom'], r['top'] + 470) - r['top'] + 12), full)
+    grab(s, 'collapsed-sidebar.png', (r['x'], r['top'] - 6, r['w'], min(r['bottom'], r['top'] + 470) - r['top'] + 6), full)
     js("Services.prefs.setBoolPref('zen.view.sidebar-expanded', true); await sleep(1500); T.normal().scrollTop = 0; return 1;")
 
 
@@ -665,6 +666,17 @@ def short_sidebar(s, js, full):
                 p.setBoolPref('zen.tabs.show-newtab-vertical', true);
                 await sleep(650);
                 const checks = [hidden, T.hit(T.button())];
+                if (!arguments[0]) {
+                    const tab = T.tabs[3];
+                    const row = T.rect(tab), stack = T.rect(tab.querySelector('.tab-stack'));
+                    const icon = T.rect(tab.querySelector('.tab-icon-stack'));
+                    const sidebar = T.sidebar();
+                    checks.push(stack.w <= row.w + 1,
+                        Math.abs(icon.x + icon.w / 2 - (sidebar.x + sidebar.w / 2)) <= 1);
+                    for (const section of [T.pinned(), T.normal()]) {
+                        checks.push(section.scrollWidth <= section.clientWidth + 1);
+                    }
+                }
                 for (const t of [T.essentials.at(-1), T.essentials[0]]) {
                     gBrowser.selectedTab = t; await sleep(450);
                     checks.push(T.hit(t) && T.hit(T.button()));
@@ -953,7 +965,7 @@ def main():
         dict(PREFS, **OLD_PREFS_108) if names == ['migration-108'] else \
         dict(PREFS, **NO_JS_PREFS) if names == ['no-js'] else PREFS
     if 'press' in names:
-        prefs = {**prefs, 'zen.urlbar.replace-newtab': True, 'zen.developer-mode.show-callout': False}
+        prefs = {**prefs, 'zen.urlbar.replace-newtab': True}
     with Screen(size=(1280, 800), scale=2, display=display) as s, s.zen('ntb-shots', mods=[REPO], prefs=prefs) as z:
         z.ready()
         ZEN.append(z)

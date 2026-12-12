@@ -8,7 +8,7 @@ lets you choose how round your tabs and folders are. The button's highlight foll
 </p>
 <p align="center"><em>The + button stays put while the tabs below it scroll.</em></p>
 
-*Version 1.0.12. A mod for [Zen Browser](https://zen-browser.app/), maintained by
+*Version 1.0.13. A mod for [Zen Browser](https://zen-browser.app/), maintained by
 YiftahCooper as a fork of
 [Better New Tab button](https://github.com/themaster5209/zen-better-new-tab-button)
 by themaster5209, whose look, animations and roundness options it keeps.*

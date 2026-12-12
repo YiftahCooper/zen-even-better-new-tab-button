@@ -1,5 +1,17 @@
 # Verification record
 
+## Version 1.0.13 (12 December 2026)
+
+In the collapsed sidebar, 1.0.12 added 4 pixels on either side of Zen's
+48-pixel tab. The icon moved off center and a horizontal scrollbar appeared.
+The extra spacing now applies only in the expanded sidebar.
+
+In disposable Linux Zen 1.26b, run `tools/readme_screenshots.py short-sidebar`
+on its own. The check measures icon centering and overflow in the pinned and
+ordinary lists with the button in each position. The collapsed-width check
+failed on 1.0.12. All four layouts passed with the fix. The separate
+`press folder-edges bottom` checks also passed.
+
 ## Version 1.0.12 (12 December 2026)
 
 Tested in disposable Linux Zen 1.26b profiles with Sine, alone and with the
