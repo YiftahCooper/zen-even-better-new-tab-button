@@ -18,6 +18,9 @@ if it was copied there):
 
 With no shot names it captures all of them, in order. Some names are checks.
 "bottom" checks that the last row and the bottom + are separate and clickable.
+"press" holds a mouse button near each end of the + until the animation
+finishes and checks that releasing it opens the New Tab prompt.
+"folder-edges" checks the first and last icons in fully rounded nested folders.
 "corners" sets every Tab Corners, Folder Corners and New Tab Button Highlight
 choice and prints PASS or FAIL against the real sidebar, "preview" compares
 the settings preview with the real sidebar, and "migration" (run on its own) starts
@@ -210,6 +213,61 @@ def bottom(s, js, full):
               await sleep(1100); return true;""")
 
 
+def press(s, js, full):
+    """Exercise the whole press, including a stationary release near each edge."""
+    try:
+        for sticky in (True, False):
+            for top in (True, False):
+                js("""
+                    Services.prefs.setBoolPref('btrnewtab.sticky', arguments[0]);
+                    Services.prefs.setBoolPref('zen.view.show-newtab-button-top', arguments[1]);
+                    T.pressButton = () => arguments[0] ? T.button() :
+                        [...document.querySelectorAll('#tabs-newtab-button')].find(b => b.clientWidth);
+                    await sleep(700);
+                """, sticky, top)
+                for side in ('left', 'right'):
+                    b = js("""
+                        const button = T.pressButton();
+                        button.scrollIntoView({block:'nearest', behavior:'instant'});
+                        await sleep(250);
+                        return T.rect(button);
+                    """)
+                    x = round(b['x'] + (2 if side == 'left' else b['w'] - 2))
+                    y = round(b['y'] + b['h'] / 2)
+                    name = f'press-sticky-{sticky}-top-{top}-{side}'
+                    pointer([{'type': 'pointerMove', 'x': x, 'y': y, 'duration': 0},
+                             {'type': 'pointerDown', 'button': 0}])
+                    try:
+                        result = js("""
+                            await sleep(300);
+                            const b = T.pressButton(), bg = getComputedStyle(b, '::after');
+                            return {active: b.matches(':active'), hit: b.contains(document.elementFromPoint(...arguments)),
+                                    scale: bg.scale, radius: bg.borderRadius === getComputedStyle(b).borderRadius,
+                                    shape: bg.cornerShape === getComputedStyle(b).cornerShape};
+                        """, x, y)
+                        if full:
+                            s.grab(SCRATCH / f'{name}.png')
+                    finally:
+                        pointer([{'type': 'pointerUp', 'button': 0}])
+                    opened = js("return until(() => gURLBar.focused && gURLBar.hasAttribute('zen-newtab'), 1500);")
+                    if not (opened and result['active'] and result['hit'] and result['scale'] == '0.95'
+                            and result['radius'] and result['shape']):
+                        raise AssertionError(f'{name} opened={opened}, {result}')
+                    print('PASS', name, result, flush=True)
+                    # The prompt reports focus before Zen finishes opening it.
+                    js("await sleep(350);")
+                    ZEN[0].m.command('WebDriver:PerformActions', {'actions': [
+                        {'type': 'key', 'id': 'keyboard', 'actions': [
+                            {'type': action, 'value': '\ue00c'} for action in ('keyDown', 'keyUp')]}]})
+                    if not js("return until(() => !gURLBar.hasAttribute('zen-newtab'), 1500);"):
+                        raise AssertionError(f'{name} failed to dismiss the New Tab prompt')
+                    js("await sleep(400);")
+    finally:
+        js("""Services.prefs.setBoolPref('btrnewtab.sticky', true);
+              Services.prefs.setBoolPref('zen.view.show-newtab-button-top', true);
+              await sleep(700);""")
+
+
 def sticky_demo(s, js, full):
     """The ordinary list scrolls under the fixed + button; then a press on the button."""
     js('gBrowser.selectedTab = T.tabs[3]; await sleep(300); T.normal().scrollTop = 0; await sleep(600); return 1;')
@@ -241,7 +299,7 @@ def sticky_demo(s, js, full):
     pointer([{'type': 'pointerDown', 'button': 0}])
     js('await sleep(300); return 1;')
     print('press', js('''const i = T.button().querySelector(".toolbarbutton-icon");
-        return [T.button().matches(":active"), getComputedStyle(T.button()).transform, getComputedStyle(i).transform];'''), flush=True)
+        return [T.button().matches(":active"), getComputedStyle(T.button(), "::after").scale, getComputedStyle(i).transform];'''), flush=True)
     frame(1200)
     pointer([{'type': 'pointerMove', 'x': 700, 'y': 400, 'duration': 0}, {'type': 'pointerUp', 'button': 0}])
     js('await sleep(600); return 1;')
@@ -275,6 +333,45 @@ FOLDER = r'''
   T.folder.collapsed = arguments[0]; await sleep(1200);
   return 1;
 '''
+
+
+def folder_edges(s, js, full):
+    """A large radius on the list itself can cut off rows at both ends."""
+    js(FOLDER, False)
+    js("""
+        for (const key of ['btrtabs.corners', 'btrfolders.corners'])
+            Services.prefs.setStringPref(key, '999px');
+        T.nested = gZenFolders.createFolder(T.tabs.slice(21, 35),
+            {label: 'News', renameFolder: false, insertAfter: T.tabs[9]});
+        await sleep(850);
+        if (!T.folder.contains(T.nested)) throw new Error('Expected a nested folder');
+    """)
+    failures = []
+    try:
+        for group in ('folder', 'nested'):
+            for edge in ('first', 'last'):
+                result = js("""
+                    const folder = T[arguments[0]];
+                    const rows = [...folder.groupContainer.children].filter(t => t.localName === 'tab' && t.clientHeight);
+                    const tab = rows.at(arguments[1] === 'first' ? 0 : -1);
+                    tab.scrollIntoView({block: 'center', behavior: 'instant'});
+                    await sleep(300);
+                    const icon = T.rect(tab.querySelector('.tab-icon-stack'));
+                    const hit = document.elementFromPoint(icon.x + icon.w / 2, icon.y + icon.h / 2);
+                    return {label: tab.label, hit: !!icon.w && tab.contains(hit),
+                            radius: getComputedStyle(tab.querySelector('.tab-background')).borderRadius};
+                """, group, edge)
+                if full:
+                    s.grab(SCRATCH / f'{group}-{edge}.png')
+                ok = result['hit'] and result['radius'] == '999px'
+                print('PASS' if ok else 'FAIL', group, edge, result, flush=True)
+                if not ok:
+                    failures.append((group, edge, result))
+        if failures:
+            raise AssertionError(f'Rounded folder rows: {failures}')
+    finally:
+        js("""for (const key of ['btrtabs.corners', 'btrfolders.corners'])
+                  Services.prefs.clearUserPref(key);""")
 
 
 def tall_pinned(s, js, full):
@@ -761,12 +858,13 @@ def percent(s, js, full):
               + ('' if width != 'wide' else f" (Wide: {'same' if same else 'differs, as documented'})"), flush=True)
 
 
-SHOTS = {'probe': probe, 'bottom': bottom, 'sticky-demo': sticky_demo, 'collapsed-sidebar': collapsed_sidebar,
+SHOTS = {'probe': probe, 'bottom': bottom, 'press': press, 'folder-edges': folder_edges,
+         'sticky-demo': sticky_demo, 'collapsed-sidebar': collapsed_sidebar,
          'tall-pinned': tall_pinned, 'roundness': roundness, 'hover-highlight': hover_highlight,
          'zen-setting-top': zen_setting_top,
          'mod-settings': mod_settings, 'corners': corners, 'migration': migration, 'preview': preview,
          'migration-108': migration_108, 'no-js': no_js, 'percent': percent}
-CHECKS = {'bottom', 'corners', 'migration', 'preview', 'migration-108', 'no-js', 'percent'}
+CHECKS = {'bottom', 'press', 'folder-edges', 'corners', 'migration', 'preview', 'migration-108', 'no-js', 'percent'}
 
 
 def main():
@@ -782,6 +880,8 @@ def main():
     prefs = dict(PREFS, **OLD_PREFS) if names == ['migration'] else \
         dict(PREFS, **OLD_PREFS_108) if names == ['migration-108'] else \
         dict(PREFS, **NO_JS_PREFS) if names == ['no-js'] else PREFS
+    if 'press' in names:
+        prefs = {**prefs, 'zen.urlbar.replace-newtab': True, 'zen.developer-mode.show-callout': False}
     with Screen(size=(1280, 800), scale=2, display=display) as s, s.zen('ntb-shots', mods=[REPO], prefs=prefs) as z:
         z.ready()
         ZEN.append(z)

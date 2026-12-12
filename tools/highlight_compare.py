@@ -76,7 +76,9 @@ MEASURE = r'''
   const m = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
     return [Math.round(r.left), Math.round(r.right), Math.round(r.height), cs.borderTopLeftRadius, cs.borderBottomRightRadius]; };
   const b = button.getBoundingClientRect(), t = T.tabs[3].getBoundingClientRect();
-  return {button: m(button), tab: m(tab), hovered: button.matches(':hover'), bg: getComputedStyle(button).backgroundColor,
+  const layer = getComputedStyle(button, '::after');
+  const bg = (layer.content === 'none' ? getComputedStyle(button) : layer).backgroundColor;
+  return {button: m(button), tab: m(tab), hovered: button.matches(':hover'), bg,
           crop: [0, Math.round(b.top) - 4, 278, Math.round(t.bottom - b.top) + 12]};'''
 
 THEME = r'''

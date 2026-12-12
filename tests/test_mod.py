@@ -391,7 +391,7 @@ class ExternalButtonCssContractTests(unittest.TestCase):
         )
         self.assertIsNotNone(collapsed_button)
         self.assertIn(
-            "inset-inline-start: anchor(center) !important",
+            "left: anchor(center) !important",
             collapsed_button.group(1),
         )
         self.assertIn("translate: -50% 0 !important", collapsed_button.group(1))
@@ -451,7 +451,7 @@ class ExternalButtonCssContractTests(unittest.TestCase):
         self.assertIn("background: transparent !important", button.group(1))
 
         hover_rule = re.search(
-            r"#vertical-tabs-newtab-button\.toolbarbutton-1:hover\s*\{([^{}]*)\}",
+            r"#vertical-tabs-newtab-button\.toolbarbutton-1:hover::after\s*\{([^{}]*)\}",
             self.extension,
             re.DOTALL,
         )
@@ -462,7 +462,7 @@ class ExternalButtonCssContractTests(unittest.TestCase):
         )
 
         active_rule = re.search(
-            r"#vertical-tabs-newtab-button\.toolbarbutton-1:is\(:active, \[open\], \[checked\]\)\s*\{([^{}]*)\}",
+            r"#vertical-tabs-newtab-button\.toolbarbutton-1:is\(:active, \[open\], \[checked\]\)::after\s*\{([^{}]*)\}",
             self.extension,
             re.DOTALL,
         )
@@ -493,34 +493,33 @@ class ExternalButtonCssContractTests(unittest.TestCase):
             with self.subTest(rejected_background=rejected_background):
                 self.assertNotIn(rejected_background, self.extension)
 
-    def test_external_button_preserves_press_and_plus_animations(self):
-        button = re.search(
-            r"#vertical-tabs-newtab-button\.toolbarbutton-1\s*\{([^{}]*)\}",
-            self.extension,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(button)
+    def test_only_the_highlight_and_icon_shrink_on_press(self):
+        both = ":is(#tabs-newtab-button, #vertical-tabs-newtab-button).toolbarbutton-1"
+        highlight = self.extension.split(both + "::after {")[1].split("}")[0]
+        self.assertIn("pointer-events: none", highlight)
+        self.assertIn("border-radius: inherit", highlight)
+        self.assertIn("corner-shape: inherit", highlight)
+        self.assertIn("transition: scale 0.1s ease-out", highlight)
         self.assertIn(
-            "transition: transform 0.1s ease-out !important",
-            button.group(1),
-        )
-
-        press_rule = re.search(
-            r"#vertical-tabs-newtab-button\.toolbarbutton-1:hover:active,\s*"
-            r"#vertical-tabs-newtab-button\.toolbarbutton-1:active\s*\{([^{}]*)\}",
+            f"{both}:active::after,\n{both}:active .toolbarbutton-icon {{\n    scale: 0.95;",
             self.extension,
-            re.DOTALL,
         )
-        self.assertIsNotNone(press_rule)
-        self.assertIn("transform: scale(0.95) !important", press_rule.group(1))
+        # Override the original mod's transform and Zen's independent scale.
+        scrolling = self.extension.split("#tabs-newtab-button.toolbarbutton-1:hover:active,")[1].split("}")[0]
+        self.assertIn("transform: translateX(0) !important", scrolling)
+        self.assertIn("scale: none !important", scrolling)
+        sticky = self.extension.split("#vertical-tabs-newtab-button.toolbarbutton-1 {")[1].split("}")[0]
+        self.assertIn("transform: none !important", sticky)
+        self.assertNotRegex(self.extension, r"transform:\s*scale\(")
 
+    def test_external_button_preserves_plus_animation(self):
+        self.assertIn("transition: transform 0.15s ease-in-out, scale 0.1s ease-out !important", self.extension)
         icon_rule = re.search(
             r"#vertical-tabs-newtab-button\.toolbarbutton-1 \.toolbarbutton-icon\s*\{([^{}]*)\}",
             self.extension,
             re.DOTALL,
         )
         self.assertIsNotNone(icon_rule)
-        self.assertIn("transition: transform 0.15s ease-in-out !important", icon_rule.group(1))
         self.assertIn("transform: translateX(0) rotate(0deg) !important", icon_rule.group(1))
 
         plus_media = re.search(
@@ -531,6 +530,19 @@ class ExternalButtonCssContractTests(unittest.TestCase):
         )
         self.assertIsNotNone(plus_media)
         self.assertIn("transform: translateX(0) rotate(90deg) !important", plus_media.group(1))
+
+    def test_reduced_motion_disables_both_button_effects(self):
+        reduced = self.extension.split("@media (prefers-reduced-motion: reduce)", 1)[1]
+        for control in ("#tabs-newtab-button", "#vertical-tabs-newtab-button"):
+            self.assertIn(control, reduced)
+        for prop in ("scale", "transition", "transform"):
+            self.assertIn(f"{prop}: none !important", reduced)
+
+    def test_tab_corners_do_not_round_the_folder_list(self):
+        self.assertRegex(
+            self.extension,
+            r"zen-folder > \.tab-group-container\s*\{\s*border-radius: 0 !important;",
+        )
 
     def test_licence_boundary_is_stated_after_the_delimiter(self):
         self.assertTrue(self.extension.lstrip().startswith("/* Licence: from this line to the end"))
@@ -564,7 +576,7 @@ class MetadataContractTests(unittest.TestCase):
         self.assertEqual(theme["id"], "7f126d94-71d0-4c21-9de6-64f933edf185")
         self.assertNotEqual(theme["id"], "bada16c1-3b14-483b")
         self.assertEqual(theme["name"], "Even Better New Tab Button")
-        self.assertEqual(theme["version"], "1.0.10")
+        self.assertEqual(theme["version"], "1.0.11")
         self.assertEqual(
             theme["homepage"],
             "https://github.com/YiftahCooper/zen-even-better-new-tab-button",

@@ -115,7 +115,7 @@ test('load and repeated load leave one author style and one set of listeners', (
   assert.ok(style.textContent.includes(`@media ${query}`));
   assert.match(style.textContent, /::part\(items-wrapper\) \{ min-height: 0 !important;/);
   assert.equal(f.window[sharedKey].owners.size, 1);
-  assert.equal(f.listenerCount(), 8);
+  assert.equal(f.listenerCount(), 9);
   // Sine can still hold a callback from an earlier generation.
   f.unloads[0]();
   assert.equal(f.styles.size, 1);
@@ -194,6 +194,45 @@ test('selection and focused folder reveal use nearest scrolling, not tab mutatio
   assert.equal(focused.calls.length, 1);
   f.fire('resize'); f.step();
   assert.equal(selected.calls.length, 2);
+});
+
+test('accepting a New Tab address reveals a reused row even without TabSelect', () => {
+  const f = fixture(); f.load();
+  const selected = tab();
+  f.gBrowser.selectedTab = selected;
+  f.window.gZenUIManager = { _isOwner: id => id === 7 };
+  const accept = { detail: { onElementPicked: true, closeSeq: 7 } };
+  f.fire('ZenURLBarClosed', {detail: {onElementPicked: false, closeSeq: 7}});
+  f.fire('ZenURLBarClosed', {detail: {onElementPicked: true, closeSeq: 6}});
+  f.step();
+  assert.equal(selected.calls.length, 0, 'cancellation and an old session leave the list alone');
+  f.fire('ZenURLBarClosed', accept); f.step();
+  assert.deepEqual(selected.calls, [{ block: 'nearest', inline: 'nearest', behavior: 'instant' }]);
+  f.fire('TabSelect'); f.fire('ZenURLBarClosed', accept); f.step();
+  assert.equal(selected.calls.length, 2, 'coalesces with a selection change');
+  f.fire('ZenURLBarClosed', accept);
+  f.gBrowser.selectedTab = tab();
+  f.step();
+  assert.equal(selected.calls.length, 2, 'never scroll back after the selection changes');
+  f.unloads[0]();
+  assert.equal(f.listenerCount(), 0);
+});
+
+test('closing a selected folder tab scrolls to its successor with motion only when allowed', () => {
+  const f = fixture(); f.load();
+  const selected = f.gBrowser.selectedTab = tab();
+  selected.group = {localName: 'zen-folder'};
+  const previousTab = tab();
+  const select = () => f.fire('TabSelect', {detail: {previousTab}});
+  select();
+  previousTab.closing = true; // Zen sets this after TabSelect.
+  f.step();
+  f.window.gReduceMotion = true;
+  select(); f.step();
+  f.window.gReduceMotion = false;
+  previousTab.closing = false;
+  select(); f.step();
+  assert.deepEqual(selected.calls.map(c => c.behavior), ['smooth','instant','instant']);
 });
 
 test('each controlling preference disables reveal and resumes without reload', () => {
@@ -312,10 +351,10 @@ test('the New Tab row above the list scrolls it up at full speed and stops at th
   f.fire('dragover', event(150)); assert.equal(f.frames.size, 0);  // far above: not the strip
 });
 
-test('a version 2 copy takes over an older shared copy and keeps both owners working', () => {
+test('a version 3 copy takes over an older shared copy and keeps both owners working', () => {
   const f = fixture();
   const oldListeners = [], oldOwners = new Map([[{}, { matches: true }]]);
-  const old = { owners: oldOwners, release(owner) {
+  const old = { version: 2, owners: oldOwners, release(owner) {
     oldOwners.delete(owner);
     if (!oldOwners.size) { oldListeners.length = 0; if (f.window[sharedKey] === old) delete f.window[sharedKey]; }
   } };
@@ -324,16 +363,16 @@ test('a version 2 copy takes over an older shared copy and keeps both owners wor
   const [oldOwner] = [...oldOwners.keys()];
   f.load();
   const shared = f.window[sharedKey];
-  assert.notEqual(shared, old); assert.equal(shared.version, 2);
+  assert.notEqual(shared, old); assert.equal(shared.version, 3);
   assert.equal(oldListeners.length, 0);                // older listeners retired
   assert.equal(shared.owners.size, 2);
   old.release(oldOwner);                                // older mod unloads via its old handle
-  assert.equal(shared.owners.size, 1); assert.equal(f.listenerCount(), 8);
+  assert.equal(shared.owners.size, 1); assert.equal(f.listenerCount(), 9);
   f.unloads[0]();
   assert.equal(f.listenerCount(), 0); assert.equal(f.window[sharedKey], undefined);
 });
 
-test('a second version 2 copy joins instead of replacing', () => {
+test('a second version 3 copy joins instead of replacing', () => {
   const f = fixture(); f.load(); const shared = f.window[sharedKey];
   const peer = {}; shared.owners.set(peer, { matches: true });
   f.load(); assert.equal(f.window[sharedKey], shared);

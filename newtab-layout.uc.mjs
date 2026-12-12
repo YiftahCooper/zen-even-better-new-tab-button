@@ -148,10 +148,10 @@ function showInOpenSettings(written) {
 // The native selection reveal is gated on the outer scroller overflowing, which
 // is false once these mods use section scrollers. No keyboard/drop handlers are
 // replaced, and all actual selection, grouping and dropping remains native.
-// Version 2 adds drag edge-scrolling for the ordinary tab list. Each mod ships a
+// Version 3 also reveals a reused tab on address confirmation. Each mod ships a
 // copy, so a newer copy takes over an older one whichever mod loads first.
 function acquireSectionScrolling(owner, media) {
-  const key = '__zenSectionScrollRepair', version = 2;
+  const key = '__zenSectionScrollRepair', version = 3;
   let shared = window[key];
   if (shared && !(shared.version >= version)) {
     const previous = shared, moved = [...previous.owners];
@@ -175,6 +175,11 @@ function acquireSectionScrolling(owner, media) {
     const active = () => [...owners.values()].some(query => query.matches);
     const reveal = event => {
       if (!active()) return;
+      // Zen can load the address into an existing blank tab. There is no
+      // TabSelect in that case. An older prompt can finish after a newer one.
+      const confirmed = event.type === 'ZenURLBarClosed';
+      if (confirmed && (!event.detail?.onElementPicked ||
+          window.gZenUIManager?._isOwner?.(event.detail.closeSeq) === false)) return;
       const target = event.type === 'focusin'
         ? event.target.closest?.('tab, .tab-group-label-container')
         : gBrowser.selectedTab;
@@ -182,8 +187,14 @@ function acquireSectionScrolling(owner, media) {
       cancelAnimationFrame(revealFrame);
       revealFrame = requestAnimationFrame(() => {
         revealFrame = 0;
+        if (confirmed && target !== gBrowser.selectedTab) return;
         if (active() && target.isConnected && target.getBoundingClientRect().height) {
-          target.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'});
+          // Zen selects the successor before marking the old tab closing.
+          // Check on this frame so a return to a distant folder row doesn't
+          // jump the whole list during the close animation.
+          const animate = event.type === 'TabSelect' && event.detail?.previousTab?.closing
+            && target.group?.localName === 'zen-folder' && !window.gReduceMotion;
+          target.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: animate ? 'smooth' : 'instant'});
         }
       });
     };
@@ -231,6 +242,7 @@ function acquireSectionScrolling(owner, media) {
     // dragover recomputes the zone; only leaving the window needs a stop here.
     const dragLeave = event => { if (dragPane && !event.relatedTarget) stopDrag(); };
     const events = [['TabSelect', reveal], ['focusin', reveal], ['resize', reveal],
+      ['ZenURLBarClosed', reveal],
       ['dragover', dragOver], ['dragleave', dragLeave], ['drop', stopDrag],
       ['dragend', stopDrag], ['blur', stopDrag]];
     for (const [name, fn] of events) window.addEventListener(name, fn, true);

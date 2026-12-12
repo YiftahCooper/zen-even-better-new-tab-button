@@ -168,6 +168,13 @@ zen-folder .tab-group-label {
     }
 }
 
+/* Zen uses this same class for a split tab and a folder's entire child
+   list. Rounding the list clips icons, labels and clicks at both ends.
+   Keep the rows rounded, including with upstream's old checkbox. */
+zen-folder > .tab-group-container {
+    border-radius: 0 !important;
+}
+
 @media (-moz-pref("btrfolders.corners", "0px")) or (-moz-pref("btrfolders.corners", "4px")) or
        (-moz-pref("btrfolders.corners", "8px")) or (-moz-pref("btrfolders.corners", "999px")) or
        (-moz-pref("btrfolders.corners", "custom")) {
@@ -179,6 +186,50 @@ zen-folder .tab-group-label {
     zen-folder .tab-group-label {
         margin-inline-start: 4px !important;
     }
+}
+
+/* Keep the click target still. Scaling the button itself moves its edges
+   out from under a stationary pointer before mouseup. Zen uses ::before
+   for hit testing, so paint the highlight on ::after behind the icon. */
+:is(#tabs-newtab-button, #vertical-tabs-newtab-button).toolbarbutton-1::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    corner-shape: inherit;
+    transition: scale 0.1s ease-out;
+}
+
+:is(#tabs-newtab-button, #vertical-tabs-newtab-button).toolbarbutton-1 .toolbarbutton-icon {
+    transition: transform 0.15s ease-in-out, scale 0.1s ease-out !important;
+}
+
+:is(#tabs-newtab-button, #vertical-tabs-newtab-button).toolbarbutton-1:active::after,
+:is(#tabs-newtab-button, #vertical-tabs-newtab-button).toolbarbutton-1:active .toolbarbutton-icon {
+    scale: 0.95;
+}
+
+/* In the scrolling layout both upstream and Zen shrink the button. Keep
+   Zen's own hover and press colours, and leave its URL bar state alone. */
+#tabs-newtab-button.toolbarbutton-1:hover:active,
+#tabs-newtab-button.toolbarbutton-1:active,
+#tabs-newtab-button.toolbarbutton-1[open] {
+    transform: translateX(0) !important;
+    scale: none !important;
+}
+
+#tabs-newtab-button.toolbarbutton-1:hover:not([in-urlbar]) {
+    background-color: transparent !important;
+}
+
+#tabs-newtab-button.toolbarbutton-1:hover:not([in-urlbar])::after {
+    background-color: var(--tab-background-color-hover);
+}
+
+#tabs-newtab-button.toolbarbutton-1:hover:active:not([in-urlbar])::after {
+    background-color: var(--button-background-color-ghost-active);
 }
 
 @media (-moz-pref("btrnewtab.sticky")) {
@@ -211,7 +262,8 @@ zen-folder .tab-group-label {
         z-index: 1;
         min-height: var(--btrnewtab-button-height) !important;
         background: transparent !important;
-        transition: transform 0.1s ease-out !important;
+        /* Suppress Zen's generic toolbar-button press transform too. */
+        transform: none !important;
         margin-block: var(--btrnewtab-button-block-margin) !important;
         overflow: hidden !important;
     }
@@ -235,22 +287,17 @@ zen-folder .tab-group-label {
         display: none !important;
     }
 
-    #vertical-tabs-newtab-button.toolbarbutton-1:hover {
+    #vertical-tabs-newtab-button.toolbarbutton-1:hover::after {
         background: var(--toolbarbutton-background-color-hover, var(--toolbarbutton-hover-background)) !important;
     }
 
-    #vertical-tabs-newtab-button.toolbarbutton-1:is(:active, [open], [checked]) {
+    #vertical-tabs-newtab-button.toolbarbutton-1:is(:active, [open], [checked])::after {
         background: var(--toolbarbutton-background-color-active, var(--toolbarbutton-active-background)) !important;
     }
 
     #vertical-tabs-newtab-button.toolbarbutton-1:is(:hover, :active, [open], [checked])
     :is(.toolbarbutton-icon, .toolbarbutton-text) {
         background: transparent !important;
-    }
-
-    #vertical-tabs-newtab-button.toolbarbutton-1:hover:active,
-    #vertical-tabs-newtab-button.toolbarbutton-1:active {
-        transform: scale(0.95) !important;
     }
 
     /* New Tab Button Highlight "As Wide as Tabs": the button's highlight lines up
@@ -268,7 +315,6 @@ zen-folder .tab-group-label {
     }
 
     #vertical-tabs-newtab-button.toolbarbutton-1 .toolbarbutton-icon {
-        transition: transform 0.15s ease-in-out !important;
         transform: translateX(0) rotate(0deg) !important;
     }
 
@@ -330,8 +376,21 @@ zen-folder .tab-group-label {
         :root:not([zen-sidebar-expanded="true"])
         #vertical-tabs-newtab-button.toolbarbutton-1 {
             inset-inline: auto !important;
-            inset-inline-start: anchor(center) !important;
+            /* translate is physical. Pair it with left in both directions. */
+            left: anchor(center) !important;
             translate: -50% 0 !important;
         }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(#tabs-newtab-button, #vertical-tabs-newtab-button).toolbarbutton-1::after,
+    :is(#tabs-newtab-button, #vertical-tabs-newtab-button).toolbarbutton-1 .toolbarbutton-icon {
+        transition: none !important;
+        scale: none !important;
+    }
+
+    :is(#tabs-newtab-button, #vertical-tabs-newtab-button).toolbarbutton-1:active .toolbarbutton-icon {
+        transform: none !important;
     }
 }

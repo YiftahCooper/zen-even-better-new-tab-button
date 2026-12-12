@@ -45,6 +45,13 @@ the sidebar padding. This also works when SuperPins places Essentials below
 the tabs and already positions the scrollbox. Run
 `tools/readme_screenshots.py bottom` to check the last row and the + together.
 
+Since 1.0.11, the + icon and its `::after` highlight shrink on press while
+the button keeps its full hit area. Zen already uses `::before` to extend
+that area. Both buttons need overrides because Zen also scales them.
+The radius on a split tab still follows Tab Corners. A folder uses the same
+`.tab-group-container` class for its whole list, so its container stays square.
+Run `tools/readme_screenshots.py press folder-edges` to check both interactions.
+
 The small JavaScript module supplies a Gecko shadow-slot sizing rule and
 keyboard/drag-edge scrolling support. Its behavior is enabled only for vertical
 tabs with sticky mode and top placement enabled. Apart from the one-time settings

@@ -8,7 +8,7 @@ lets you choose how round your tabs and folders are; the button's highlight foll
 </p>
 <p align="center"><em>The + button stays put while the tabs below it scroll.</em></p>
 
-*Version 1.0.10. A mod for [Zen Browser](https://zen-browser.app/), maintained by
+*Version 1.0.11. A mod for [Zen Browser](https://zen-browser.app/), maintained by
 YiftahCooper as a fork of
 [Better New Tab button](https://github.com/themaster5209/zen-better-new-tab-button)
 by themaster5209, whose look, animations and roundness options it keeps.*
@@ -24,6 +24,10 @@ away with the ordinary tabs. Here’s how the mod changes that layout.
 - Pinned tabs and folders stay above the button. When they get very tall, they
   scroll in their own area, so at least two ordinary tabs stay in view.
 - When you change tabs with the keyboard, the list scrolls to show the tab you picked.
+- If closing a tab brings you back to a folder tab out of sight, the list
+  scrolls smoothly to it unless you use Reduced Motion.
+- Zen may reuse a blank tab when you enter an address. If that tab has scrolled
+  out of sight, the mod brings it back into view.
 - When you drag a tab to the top or bottom edge of the list, the list scrolls.
   Holding the tab over the + button also scrolls up.
 - It works with the sidebar open or collapsed, and the button works as before:
@@ -64,9 +68,10 @@ this setting is hidden; the corners still follow your tabs.
 
 *Left: **Wide**. Right: **As Wide as Tabs**.*
 
-The button always shrinks a little while you press it. **Turn the Plus When Clicked**
-(on by default) also turns the + a quarter turn. The button shows only the +, without
-the words "New Tab".
+The + and its highlight shrink a little when you press the button. The whole
+button stays clickable, right up to its edges. **Turn the Plus When Clicked**
+(on by default) also turns the + a quarter turn. Reduced Motion turns off
+both effects. The button shows only the +, without the words "New Tab".
 
 ### Tab and folder corners
 

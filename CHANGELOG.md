@@ -4,6 +4,20 @@ Newest first. Test details for each version are in
 [VERIFICATION.md](VERIFICATION.md). The notes for 1.0.4 to 1.0.6 were moved here
 unchanged from the README in December 2026.
 
+## 1.0.11 (2026-12-12)
+
+- In right-to-left layouts, the + stays centred and clickable with the
+  sidebar collapsed. Reduced Motion turns off the spin and shrink effects.
+- Clicking near either end of the + button now works even if you hold the
+  mouse down through the press animation. This also applies when the button
+  scrolls with the tabs.
+- With the + kept in view above the tabs, a blank tab that has scrolled out
+  of sight comes back into view if Zen reuses it for the address you enter.
+- When closing a tab takes you back to a distant folder tab, the list
+  scrolls smoothly. Reduced Motion keeps the change immediate.
+- **Fully Rounded** and large custom tab corners no longer cut off the first
+  and last tabs in a folder.
+
 ## 1.0.10 (2026-12-12)
 
 - When you keep the + at the bottom, the last tab now stops above it. The

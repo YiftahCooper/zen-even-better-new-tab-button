@@ -1,5 +1,38 @@
 # Verification record
 
+## Version 1.0.11 (12 December 2026)
+
+Disposable Zen 1.26b on Linux, using a private Xvfb screen and the Sine fork.
+
+- On 1.0.10, pressing 2 CSS pixels inside the left edge of a 392-pixel button
+  moved that edge 9.8 pixels inward. Releasing the mouse missed the button.
+  `tools/readme_screenshots.py press` now holds for 300 ms at both ends and
+  checks the New Tab prompt opens. All eight cases passed, with the button at
+  the top and bottom, fixed and scrolling. Only the highlight and + shrank.
+- With ten mods loaded and a tab in a large folder selected, 20 mouse presses
+  followed by typing a local address and pressing Enter opened ordinary tabs.
+- Also checked 14 sequences involving the folder +, including dismissing the
+  prompt, switching tabs and workspaces and closing a tab. The next regular +
+  opened the address in a visible ordinary tab in every case. The reported
+  lockup lasting until the user left a folder tab remains unexplained.
+- In a scrolling folder, a regular + that reused the selected blank tab
+  brought the row back into view for New Tab, a blank page and Home.
+  Checked with SuperPins loaded before and after this mod.
+- On closing a selected tab, returning to a distant folder tab used to
+  jump 309 pixels in a single frame. The close test in Zen-Mods now checks
+  the whole list as well as the closing row. It recorded 27 intermediate
+  scroll positions going up, 12 going down, and none with Reduced Motion.
+- On 1.0.10, Fully Rounded clipped both the icon and the text of the first
+  tab in a tall folder. `tools/readme_screenshots.py folder-edges --full`
+  checked the first and last icons of an outer and a nested folder. All four
+  icons accepted hits and the complete labels were visible.
+- In a mirrored Zen interface, the fixed top button used to shift 48 pixels
+  out of the collapsed sidebar. The centre of the button now matches the
+  centre of the list on either side, expanded or collapsed, top or bottom.
+  All eight clicks opened the prompt. With Reduced Motion enabled the icon
+  and highlight kept their normal size and the icon did not rotate in either
+  fixed or scrolling mode.
+
 ## Version 1.0.10 (12 December 2026)
 
 Bottom placement now reserves a separate row for the +. Earlier versions could
