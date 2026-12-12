@@ -1,5 +1,18 @@
 # Verification record
 
+## Version 1.0.15 (13 December 2026)
+
+In disposable Linux Zen 1.26b, select a tab in a short folder, then a tab at the
+bottom of a second folder containing 52 tabs. Close the first folder and press
+Ctrl+Tab to return. With 1.0.14 the page appeared but the selected row stayed
+above the visible list. Check the row at its top, centre and bottom after the
+folder opens. Repeat with the tab in an open subfolder of a closed folder.
+
+Both cases passed with this mod alone and with SuperPins and Better Zen Folders.
+Closing a tab also scrolled back to a separate pinned tab in several steps, or
+immediately with Reduced Motion. The two scrolling mods share one listener set.
+Tests cover focus moving during an animation, cancellation and unload.
+
 ## Version 1.0.14 (13 December 2026)
 
 On the scrolling +, 1.0.13 hid Zen's Paste & Search label. The clipboard icon

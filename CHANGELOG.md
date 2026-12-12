@@ -4,6 +4,12 @@ Newest first. Test details for each version are in
 [VERIFICATION.md](VERIFICATION.md). The notes for 1.0.4 to 1.0.6 were moved here
 unchanged from the README in December 2026.
 
+## 1.0.15 (2026-12-13)
+
+- Ctrl+Tab brings the selected tab into view even in a closed parent folder.
+- When a tab closes, the list scrolls smoothly back to a distant pin. This
+  respects Reduced Motion.
+
 ## 1.0.14 (2026-12-13)
 
 - The scrolling + now shows Zen's Paste & Search label and clipboard preview

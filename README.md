@@ -8,7 +8,7 @@ lets you choose how round your tabs and folders are. The button's highlight foll
 </p>
 <p align="center"><em>The + button stays put while the tabs below it scroll.</em></p>
 
-*Version 1.0.14. A mod for [Zen Browser](https://zen-browser.app/), maintained by
+*Version 1.0.15. A mod for [Zen Browser](https://zen-browser.app/), maintained by
 YiftahCooper as a fork of
 [Better New Tab button](https://github.com/themaster5209/zen-better-new-tab-button)
 by themaster5209, whose look, animations and roundness options it keeps.*
@@ -25,11 +25,12 @@ away with the ordinary tabs. Here’s how the mod changes that layout.
   scroll in their own area, so at least two ordinary tabs stay in view.
 - If your Essentials (favourite sites) would crowd out the tabs, scroll over
   their icons to see the rest. This also works with the sidebar collapsed.
-- When you change tabs with the keyboard, the list scrolls to show the tab you picked.
+- When you change tabs with the keyboard, the list scrolls to show the tab you
+  picked, even inside a closed folder.
 - If you pin the current tab or move it into or out of Essentials, its new
   position comes into view.
-- If closing a tab brings you back to a folder tab out of sight, the list
-  scrolls smoothly to it unless you use Reduced Motion.
+- If closing a tab brings you back to a pin or folder tab out of sight, the
+  list scrolls smoothly to it unless you use Reduced Motion.
 - Zen may reuse a blank tab when you enter an address. If that tab has scrolled
   out of sight, the mod brings it back into view.
 - When you drag a tab to the top or bottom edge of the list, the list scrolls.

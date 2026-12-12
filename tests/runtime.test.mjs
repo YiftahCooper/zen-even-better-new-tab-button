@@ -311,7 +311,36 @@ test('closing a selected folder tab scrolls to its successor with motion only wh
   f.window.gReduceMotion = false;
   previousTab.closing = false;
   select(); f.step();
-  assert.deepEqual(selected.calls.map(c => c.behavior), ['smooth','instant','instant']);
+  selected.group = null;
+  selected.pinned = previousTab.closing = true;
+  select(); f.step();
+  selected.pinned = false;
+  select(); f.step();
+  assert.deepEqual(selected.calls.map(c => c.behavior), ['smooth','instant','instant','smooth','instant']);
+});
+
+test('a folded selection waits for its native height animation and respects a later selection or unload', async () => {
+  for (const outcome of ['finish', 'cancel', 'switch', 'unload', 'focus']) {
+    const f = fixture(); f.load();
+    const selected = f.gBrowser.selectedTab = tab();
+    // A collapsed outer folder can hide the tab of an open inner folder.
+    selected.group = {localName: 'zen-folder', collapsed: false};
+    const motion = Promise.withResolvers();
+    selected.getAnimations = () => [{effect: {getKeyframes: () => [{height: '0px'}]}, finished: motion.promise}];
+    f.fire('TabSelect'); f.step();
+    assert.equal(selected.calls.length, 0);
+    if (outcome === 'focus') {
+      const neighbor = tab();
+      f.fire('focusin', {target: {closest: () => neighbor}}); f.step();
+      assert.equal(neighbor.calls.length, 1);
+    }
+    if (outcome === 'switch') f.gBrowser.selectedTab = tab();
+    if (outcome === 'unload') f.unloads[0]();
+    if (outcome === 'cancel') motion.reject(new Error('replaced'));
+    else motion.resolve();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(selected.calls.map(c => c.behavior), outcome === 'finish' ? ['smooth'] : []);
+  }
 });
 
 test('each controlling preference disables reveal and resumes without reload', () => {
@@ -430,10 +459,10 @@ test('the New Tab row above the list scrolls it up at full speed and stops at th
   f.fire('dragover', event(150)); assert.equal(f.frames.size, 0);  // far above: not the strip
 });
 
-test('a version 3 copy takes over an older shared copy and keeps both owners working', () => {
+test('a version 4 copy takes over an older shared copy and keeps both owners working', () => {
   const f = fixture();
   const oldListeners = [], oldOwners = new Map([[{}, { matches: true }]]);
-  const old = { version: 2, owners: oldOwners, release(owner) {
+  const old = { version: 3, owners: oldOwners, release(owner) {
     oldOwners.delete(owner);
     if (!oldOwners.size) { oldListeners.length = 0; if (f.window[sharedKey] === old) delete f.window[sharedKey]; }
   } };
@@ -442,7 +471,7 @@ test('a version 3 copy takes over an older shared copy and keeps both owners wor
   const [oldOwner] = [...oldOwners.keys()];
   f.load();
   const shared = f.window[sharedKey];
-  assert.notEqual(shared, old); assert.equal(shared.version, 3);
+  assert.notEqual(shared, old); assert.equal(shared.version, 4);
   assert.equal(oldListeners.length, 0);                // older listeners retired
   assert.equal(shared.owners.size, 2);
   old.release(oldOwner);                                // older mod unloads via its old handle
@@ -451,7 +480,7 @@ test('a version 3 copy takes over an older shared copy and keeps both owners wor
   assert.equal(f.listenerCount(), 0); assert.equal(f.window[sharedKey], undefined);
 });
 
-test('a second version 3 copy joins instead of replacing', () => {
+test('a second version 4 copy joins instead of replacing', () => {
   const f = fixture(); f.load(); const shared = f.window[sharedKey];
   const peer = {}; shared.owners.set(peer, { matches: true });
   f.load(); assert.equal(f.window[sharedKey], shared);
