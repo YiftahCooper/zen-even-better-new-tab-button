@@ -216,6 +216,42 @@ def bottom(s, js, full):
               await sleep(1100); return true;""")
 
 
+def paste_preview(js):
+    """Use the disposable screen's clipboard, then return to a normal click."""
+    b = js("""
+        Cc['@mozilla.org/widget/clipboardhelper;1'].getService(Ci.nsIClipboardHelper)
+            .copyString(T.base + '/paste');
+        T.pressButton().scrollIntoView({block:'nearest', behavior:'instant'});
+        await sleep(250);
+        return T.rect(T.pressButton());
+    """)
+    pointer([{'type': 'pointerMove', 'x': round(b['x'] + b['w'] / 2),
+              'y': round(b['y'] + b['h'] / 2), 'duration': 0}])
+
+    def ctrl(action):
+        ZEN[0].m.command('WebDriver:PerformActions', {'actions': [
+            {'type': 'key', 'id': 'keyboard', 'actions': [{'type': action, 'value': '\ue009'}]}]})
+
+    ctrl('keyDown')
+    try:
+        if not js("""
+            return until(() => {
+                const b = T.pressButton();
+                if (!b.hasAttribute('zen-paste-and-search')) return false;
+                const icon = T.rect(b.querySelector('.toolbarbutton-icon'));
+                const label = T.rect(b.querySelector('.toolbarbutton-text'));
+                const preview = T.rect(b.querySelector('.zen-tab-sublabel'));
+                return label.w > 0 && preview.w > 0 && icon.x + icon.w <= Math.min(label.x, preview.x);
+            }, 1800);
+        """):
+            raise AssertionError('Expected Paste & Search and a preview beside the icon')
+    finally:
+        ctrl('keyUp')
+    if not js("return until(() => !T.pressButton().hasAttribute('zen-paste-and-search'), 1500);"):
+        raise AssertionError('The scrolling + did not return after Ctrl was released')
+    print('PASS scrolling Paste & Search and release', flush=True)
+
+
 def press(s, js, full):
     """Exercise the whole press, including a stationary release near each edge."""
     try:
@@ -228,6 +264,8 @@ def press(s, js, full):
                         [...document.querySelectorAll('#tabs-newtab-button')].find(b => b.clientWidth);
                     await sleep(700);
                 """, sticky, top)
+                if not sticky and top:
+                    paste_preview(js)
                 for side in ('left', 'right'):
                     b = js("""
                         const button = T.pressButton();

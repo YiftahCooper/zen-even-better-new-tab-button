@@ -1,5 +1,18 @@
 # Verification record
 
+## Version 1.0.14 (13 December 2026)
+
+On the scrolling +, 1.0.13 hid Zen's Paste & Search label. The clipboard icon
+covered part of the preview and turned on press. A sliver of text remained
+in the collapsed sidebar.
+
+In disposable Linux Zen 1.26b, `tools/readme_screenshots.py press folder-edges
+bottom` checked the Ctrl preview, release and normal clicks on both edges.
+The separate `short-sidebar` run passed in both positions, open and collapsed.
+With a local example URL on the private display's clipboard, Ctrl-click also
+opened that URL with the sidebar narrow, collapsed, on the right and in a
+right-to-left layout. The fixed button still uses Zen's normal New Tab action.
+
 ## Version 1.0.13 (12 December 2026)
 
 In the collapsed sidebar, 1.0.12 added 4 pixels on either side of Zen's

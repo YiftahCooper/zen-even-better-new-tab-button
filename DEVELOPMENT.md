@@ -51,6 +51,9 @@ that area. Both buttons need overrides because Zen also scales them.
 The radius on a split tab still follows Tab Corners. A folder uses the same
 `.tab-group-container` class for its whole list, so its container stays square.
 Run `tools/readme_screenshots.py press folder-edges` to check both interactions.
+The press check also holds Ctrl over the scrolling button in Zen 1.26, checks
+the label and clipboard preview, then releases Ctrl and tests an ordinary click.
+Zen handles Paste & Search only on `#tabs-newtab-button`.
 
 The layout helper runs while Zen shows the vertical button and the mod keeps it
 in view. The top placement needs Gecko shadow-slot sizing and separate tab lists

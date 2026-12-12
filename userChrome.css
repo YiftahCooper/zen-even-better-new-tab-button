@@ -220,6 +220,24 @@ zen-folder > .tab-group-container {
     scale: 0.95;
 }
 
+/* Zen 1.26 uses two lines while Ctrl or Command previews Paste & Search.
+   Only the ordinary plus should lose its label and turn on press. */
+:root[zen-sidebar-expanded="true"] #tabs-newtab-button.toolbarbutton-1[zen-paste-and-search] {
+    padding-inline-start: var(--zen-space-12, 12px) !important;
+
+    & .toolbarbutton-text {
+        display: flex !important;
+    }
+}
+
+:root:not([zen-sidebar-expanded="true"]) #tabs-newtab-button[zen-paste-and-search] .zen-newtab-sublabel-anchor {
+    display: none !important;
+}
+
+#tabs-newtab-button.toolbarbutton-1[zen-paste-and-search]:active .toolbarbutton-icon {
+    transform: none !important;
+}
+
 /* In the scrolling layout both upstream and Zen shrink the button. Keep
    Zen's own hover and press colours, and leave its URL bar state alone. */
 #tabs-newtab-button.toolbarbutton-1:hover:active,

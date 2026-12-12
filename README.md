@@ -8,7 +8,7 @@ lets you choose how round your tabs and folders are. The button's highlight foll
 </p>
 <p align="center"><em>The + button stays put while the tabs below it scroll.</em></p>
 
-*Version 1.0.13. A mod for [Zen Browser](https://zen-browser.app/), maintained by
+*Version 1.0.14. A mod for [Zen Browser](https://zen-browser.app/), maintained by
 YiftahCooper as a fork of
 [Better New Tab button](https://github.com/themaster5209/zen-better-new-tab-button)
 by themaster5209, whose look, animations and roundness options it keeps.*
@@ -124,9 +124,14 @@ corners instead (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## Limits and problems
 
+- **Paste & Search.** In Zen 1.26, turn off **Keep the New Tab Button in View**
+  to use this shortcut. Hold Ctrl (Command on Mac) over the scrolling + to
+  preview the clipboard, then click to open an address or search. Release the
+  key for a normal new tab. The fixed + has no Paste & Search shortcut.
+
 - **SuperPins 1.7.2.** Its setting **Keep pinned tabs at the top when scrolling** can
   also make ordinary tabs disappear below tall pinned folders. Turn that setting off,
-  or use SuperPins 1.7.4 from
+  or use SuperPins 1.7.4 or later from
   [YiftahCooper/Zen-Themes](https://github.com/YiftahCooper/Zen-Themes/tree/main/SuperPins).
 - **Without Sine's JavaScript setting**, the corners and highlight still work, but
   keeping the button in view doesn't work properly (tall pinned folders can hide your
