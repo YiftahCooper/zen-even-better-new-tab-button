@@ -1,5 +1,38 @@
 # Verification record
 
+## Version 1.0.12 (12 December 2026)
+
+Tested in disposable Linux Zen 1.26b profiles with Sine, alone and with the
+other sidebar mods. These are lab checks. They do not cover every window
+manager or theme.
+
+- On 1.0.11 the fixed + stayed visible after it was turned off in Zen.
+  With 12 Essentials, a 495-pixel window could give the pinned list no
+  height. In the collapsed sidebar the icons could cover the + as well.
+  Run `tools/readme_screenshots.py short-sidebar` on its own to exercise
+  both placements, the hide setting, resizing and access to all three lists.
+- A selected Essential stayed in view when shrinking and expanding the
+  window and switching sidebar widths. Tested again with SuperPins placing
+  Essentials at the bottom. The standard grid now scrolls with the wheel,
+  and Ctrl+Page Up and Ctrl+Page Down revealed the newly selected icons.
+- Adding the selected tab as the twelfth Essential used to hide it below
+  the grid. Removing it could scroll to its temporary position during Zen's
+  animation. Checked both directions, pinning, unpinning and adding a
+  background tab while leaving the selected Essential visible.
+- Checked 19 sequences of quick clicks, cancellations and tab switches in
+  each of two toolbar layouts with Better Zen Folders. After dismissing any
+  open prompt, the next regular + opened the requested page outside the
+  folder in every case. The persistent lockup reported earlier was not
+  reproduced.
+- Checked the live preview with both sidebar widths, a narrow dialog and a
+  mirrored interface. The collapsed sample used icons without clipped text,
+  the mirrored folder name cleared its icon and hiding the + left the tab
+  sample visible. Entering custom tab and folder sizes in Sine changed the
+  matching corners in the sidebar and the preview.
+- The `corners` check passed all 38 combinations. `preview bottom press`
+  passed all 33 checks. The Node suite includes a late unload callback after
+  a second copy of the mod has measured the tab area.
+
 ## Version 1.0.11 (12 December 2026)
 
 Disposable Zen 1.26b on Linux, using a private Xvfb screen and the Sine fork.

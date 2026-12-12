@@ -4,6 +4,16 @@ Newest first. Test details for each version are in
 [VERIFICATION.md](VERIFICATION.md). The notes for 1.0.4 to 1.0.6 were moved here
 unchanged from the README in December 2026.
 
+## 1.0.12 (2026-12-12)
+
+- Turning off the New Tab button in Zen now hides it in both positions.
+- A long list of Essentials can scroll in a short window, leaving room for
+  the +, pinned folders and ordinary tabs.
+- Pinning, unpinning or moving the current tab into or out of Essentials
+  brings it into view in the new list.
+- The preview in settings now matches the collapsed sidebar. Folder names
+  stay clear of the icon in right-to-left layouts.
+
 ## 1.0.11 (2026-12-12)
 
 - In right-to-left layouts, the + stays centred and clickable with the

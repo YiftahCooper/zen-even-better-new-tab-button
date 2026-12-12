@@ -21,6 +21,8 @@ With no shot names it captures all of them, in order. Some names are checks.
 "press" holds a mouse button near each end of the + until the animation
 finishes and checks that releasing it opens the New Tab prompt.
 "folder-edges" checks the first and last icons in fully rounded nested folders.
+"short-sidebar" checks 12 Essentials, a tall folder and the button in a short
+window. Run this check on its own as it changes the disposable layout.
 "corners" sets every Tab Corners, Folder Corners and New Tab Button Highlight
 choice and prints PASS or FAIL against the real sidebar, "preview" compares
 the settings preview with the real sidebar, and "migration" (run on its own) starts
@@ -546,6 +548,17 @@ PREVIEW = r"""
   out.push(['Keep in View off hides New Tab Button Highlight', rows()['btrnewtab-highlight'] === 'none', rows()]);
   P.setBoolPref('btrnewtab.sticky', true); await sleep(300);
   out.push(['Keep in View on shows it again', rows()['btrnewtab-highlight'] === 'flex', rows()]);
+  P.setBoolPref('zen.view.sidebar-expanded', false); await sleep(800);
+  const sample = doc.getElementById('ebntb-preview');
+  const fits = () => [...sample.querySelectorAll('.ebntb-shape')].every(s => s.scrollWidth <= s.clientWidth + 1);
+  out.push(['collapsed preview uses icons only', !sample.hidden && fits()
+    && sample.querySelector('.ebntb-icon') && !sample.querySelector('.ebntb-shape span:not(.ebntb-icon)')]);
+  P.setBoolPref('zen.view.sidebar-expanded', true); await sleep(800);
+  P.setBoolPref('zen.tabs.show-newtab-vertical', false); await sleep(700);
+  out.push(['hidden button keeps the tab preview', !sample.hidden && !sample.querySelector('.ebntb-plus')
+    && sample.textContent.includes('Weekly plan') && fits()]);
+  P.setBoolPref('zen.tabs.show-newtab-vertical', true); await sleep(700);
+  out.push(['restoring the button restores its preview', !!sample.querySelector('.ebntb-plus') && fits()]);
   // Loaded a second time (as a Sine reload can do), then unloaded.
   const w = doc.defaultView, count = () => [doc.querySelectorAll('#ebntb-preview').length, doc.querySelectorAll('#ebntb-settings-style').length];
   Services.scriptloader.loadSubScript('chrome://sine/content/7f126d94-71d0-4c21-9de6-64f933edf185/settings-preview.uc.js', w);
@@ -619,6 +632,65 @@ def folder_fill(js):
         for real, drawn in zip(icon['real'][1], icon['drawn'][1]):
             if real != drawn:
                 print('   real ', real, '\n   drawn', drawn, flush=True)
+
+
+def short_sidebar(s, js, full):
+    js(FOLDER, False)
+    js("""gNavToolbox.style.width = '230px';
+        T.essentials = T.tabs.slice(20, 32);
+        for (const tab of T.essentials) gZenPinnedTabManager.addToEssentials(tab);
+        T.hit = el => {
+            const r = el.getBoundingClientRect();
+            return r.height > 0 && el.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2));
+        };
+        await sleep(800);
+        if (!T.essentials.every(t => t.hasAttribute('zen-essential'))) throw Error('Missing Essentials');
+        gBrowser.selectedTab = T.essentials.at(-1);
+        await sleep(500);
+        if (!T.hit(gBrowser.selectedTab)) throw Error('Selected Essential hidden before resize');
+        window.resizeTo(1040, 505);
+        await sleep(700);
+        if (!T.hit(gBrowser.selectedTab)) throw Error('Selected Essential hidden after resize');
+        return true;""")
+    for expanded in (True, False):
+        for top in (True, False):
+            result = js("""
+                const p = Services.prefs;
+                p.setBoolPref('zen.view.sidebar-expanded', arguments[0]);
+                p.setBoolPref('zen.view.show-newtab-button-top', arguments[1]);
+                p.setBoolPref('zen.tabs.show-newtab-vertical', false);
+                await sleep(650);
+                const hidden = [...document.querySelectorAll('#vertical-tabs-newtab-button,#tabs-newtab-button')]
+                    .every(e => !T.rect(e).w);
+                p.setBoolPref('zen.tabs.show-newtab-vertical', true);
+                await sleep(650);
+                const checks = [hidden, T.hit(T.button())];
+                for (const t of [T.essentials.at(-1), T.essentials[0]]) {
+                    gBrowser.selectedTab = t; await sleep(450);
+                    checks.push(T.hit(t) && T.hit(T.button()));
+                }
+                const moved = gBrowser.selectedTab;
+                gZenPinnedTabManager.removeEssentials(moved);
+                await sleep(550);
+                checks.push(!moved.pinned && gBrowser.selectedTab === moved && T.hit(moved));
+                T.essentials.at(-1).parentElement.scrollTop = 0;
+                gZenPinnedTabManager.addToEssentials(moved);
+                await sleep(550);
+                checks.push(moved.hasAttribute('zen-essential') && gBrowser.selectedTab === moved && T.hit(moved));
+                gBrowser.selectedTab = T.tabs[3];
+                gBrowser.selectedBrowser.focus();
+                await sleep(450);
+                for (const t of [T.folder.querySelector('.tab-group-label-container'), T.tabs[3]]) {
+                    t.scrollIntoView({block: 'nearest', behavior: 'instant'}); await sleep(250);
+                    checks.push(T.hit(t) && T.hit(T.button()));
+                }
+                return checks;""", expanded, top)
+            name = f"short-{'expanded' if expanded else 'collapsed'}-{'top' if top else 'bottom'}"
+            print(('PASS ' if all(result) else 'FAIL ') + name, result, flush=True)
+            if full:
+                s.grab(SCRATCH / (name + '.png'), crop=(0, 0, 250, 505))
+            if not all(result):
+                raise AssertionError(name)
 
 
 def preview(s, js, full):
@@ -863,8 +935,8 @@ SHOTS = {'probe': probe, 'bottom': bottom, 'press': press, 'folder-edges': folde
          'tall-pinned': tall_pinned, 'roundness': roundness, 'hover-highlight': hover_highlight,
          'zen-setting-top': zen_setting_top,
          'mod-settings': mod_settings, 'corners': corners, 'migration': migration, 'preview': preview,
-         'migration-108': migration_108, 'no-js': no_js, 'percent': percent}
-CHECKS = {'bottom', 'press', 'folder-edges', 'corners', 'migration', 'preview', 'migration-108', 'no-js', 'percent'}
+         'migration-108': migration_108, 'no-js': no_js, 'percent': percent, 'short-sidebar': short_sidebar}
+CHECKS = {'bottom', 'press', 'folder-edges', 'corners', 'migration', 'preview', 'migration-108', 'no-js', 'percent', 'short-sidebar'}
 
 
 def main():

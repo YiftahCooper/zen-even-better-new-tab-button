@@ -52,9 +52,12 @@ The radius on a split tab still follows Tab Corners. A folder uses the same
 `.tab-group-container` class for its whole list, so its container stays square.
 Run `tools/readme_screenshots.py press folder-edges` to check both interactions.
 
-The small JavaScript module supplies a Gecko shadow-slot sizing rule and
-keyboard/drag-edge scrolling support. Its behavior is enabled only for vertical
-tabs with sticky mode and top placement enabled. Apart from the one-time settings
+The layout helper runs while Zen shows the vertical button and the mod keeps it
+in view. The top placement needs Gecko shadow-slot sizing and separate tab lists
+with keyboard and drag scrolling. For either placement a resize observer measures
+the actual tab area so a long grid of Essentials can scroll without hiding the
+button. This works when SuperPins moves the grid below the tabs too.
+Apart from the one-time settings
 migration it does not write preferences, and it does not create or move tabs,
 replace native tab methods, or make network requests.
 
@@ -90,7 +93,8 @@ than replace live Zen and Sine testing.
 
 `tools/readme_screenshots.py` regenerates the pictures in `assets/` in a disposable Zen
 on a private virtual screen, with fictional local pages (see its docstring). It never
-touches another Zen profile. It also has six checks that print PASS or FAIL:
+touches another Zen profile. Several checks print PASS or FAIL, including
+`short-sidebar` (run on its own with 12 Essentials and a tall folder),
 `corners` (every corner and highlight choice against the real sidebar, kept in view
 and not: the button's corners equal the tab's for every Tab Corners choice),
 `preview` (the settings preview against the real sidebar in seven setting

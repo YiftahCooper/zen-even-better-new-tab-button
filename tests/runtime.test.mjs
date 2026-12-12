@@ -8,16 +8,18 @@ import test from 'node:test';
 const source = readFileSync(new URL('../newtab-layout.uc.mjs', import.meta.url), 'utf8');
 const ownerKey = '__evenBetterNewTabSlotSizing';
 const sharedKey = '__zenSectionScrollRepair';
-const query = '(-moz-pref("zen.tabs.vertical")) and (-moz-pref("btrnewtab.sticky")) and (-moz-pref("zen.view.show-newtab-button-top"))';
+const sticky = '(-moz-pref("zen.tabs.vertical")) and (-moz-pref("btrnewtab.sticky")) and (-moz-pref("zen.tabs.show-newtab-vertical"))';
+const query = sticky + ' and (-moz-pref("zen.view.show-newtab-button-top"))';
 
 function fixture({ sine = true, startupPromise = Promise.resolve(), legacyStartup = false,
-  buttonTop = 100, normalTop = 258, buttonHeight = 36, marginEnd = '2px', Services } = {}) {
+  buttonTop = 100, normalTop = 258, buttonHeight = 36, marginEnd = '2px', Services, essentials } = {}) {
   const styles = new Set(), listeners = new Map(), frames = new Map(), unloads = [];
-  const prefs = new Map(['zen.tabs.vertical', 'btrnewtab.sticky',
+  const prefs = new Map(['zen.tabs.vertical', 'btrnewtab.sticky', 'zen.tabs.show-newtab-vertical',
     'zen.view.show-newtab-button-top'].map(p => [p, true]));
   let frameId = 0;
   const window = {
     matchMedia(q) {
+      if (q === sticky && essentials) return essentials.media;
       assert.equal(q, query);
       return { get matches() { return [...prefs.values()].every(Boolean); } };
     },
@@ -45,6 +47,7 @@ function fixture({ sine = true, startupPromise = Promise.resolve(), legacyStartu
   const document = {
     activeElement: null,
     getElementById(id) {
+      if (id === 'tabbrowser-tabs') return essentials?.host;
       assert.equal(id, 'vertical-tabs-newtab-button'); return button;
     },
     querySelector(selector) {
@@ -61,6 +64,7 @@ function fixture({ sine = true, startupPromise = Promise.resolve(), legacyStartu
   };
   const gBrowser = { selectedTab: null };
   const context = vm.createContext({ window, document, gBrowser, Services, console, setTimeout,
+    ResizeObserver: essentials?.ResizeObserver,
     getComputedStyle(element) {
       assert.equal(element, button);
       return { position: 'absolute', positionAnchor: '--btrnewtab-active-normal', marginBlockEnd: marginEnd };
@@ -130,6 +134,81 @@ async function paintStartup(f) {
   await Promise.resolve(); f.step(); f.step();
 }
 
+test('overflowing Essentials follow selection above or below the tabs and release their measurements', async () => {
+  const changes = new Set(), props = new Map(), observers = new Set();
+  const media = {
+    matches: true,
+    addEventListener(name, fn) { assert.equal(name, 'change'); changes.add(fn); },
+    removeEventListener(name, fn) { changes.delete(fn); },
+    toggle(on) { this.matches = on; for (const fn of changes) fn(); },
+  };
+  const host = { style: {
+    setProperty(name, value) { props.set(name, value); },
+    removeProperty(name) { props.delete(name); },
+  } };
+  class ResizeObserver {
+    constructor(fn) { this.fn = fn; }
+    observe(el) { assert.equal(el, host); observers.add(this); }
+    disconnect() { observers.delete(this); }
+  }
+  const f = fixture({ essentials: { host, ResizeObserver, media } });
+  f.prefs.set('zen.view.show-newtab-button-top', false);
+  const item = tab(), grid = { clientHeight: 130, scrollHeight: 300 };
+  item.hasAttribute = name => name === 'zen-essential';
+  item.closest = selector => selector.startsWith('.zen-essentials-container') ? grid : null;
+  f.gBrowser.selectedTab = item;
+  f.load(); await paintStartup(f); f.load(); await paintStartup(f);
+  assert.equal(observers.size, 1); assert.equal(changes.size, 1);
+  const resize = () => [...observers][0].fn([{ contentRect: { height: 350 } }]);
+  resize(); f.step();
+  assert.equal(props.get('--btrnewtab-list-height'), '350px');
+  f.unloads[0]();
+  assert.equal(props.get('--btrnewtab-list-height'), '350px', 'an old Sine callback cannot erase the current measurement');
+  assert.deepEqual(item.calls, [{ block: 'nearest', inline: 'nearest', behavior: 'instant' }]);
+  f.fire('TabSelect'); f.gBrowser.selectedTab = null; f.step();
+  assert.equal(item.calls.length, 1, 'stale selection');
+  f.gBrowser.selectedTab = item;
+  grid.scrollHeight = 130; f.fire('TabSelect'); f.step();
+  assert.equal(item.calls.length, 1, 'nothing to scroll');
+  grid.scrollHeight = 300; f.fire('TabSelect'); media.toggle(false); f.step();
+  assert.equal(item.calls.length, 1, 'hidden button');
+  assert.equal(observers.size, 0); assert.equal(props.size, 0);
+  media.toggle(true); resize(); f.step();
+  assert.equal(item.calls.length, 2);
+  f.prefs.set('zen.view.show-newtab-button-top', true);
+  f.fire('TabSelect'); f.step(); assert.equal(item.calls.length, 3);
+  f.fire('TabAddedToEssentials', { target: tab() }); f.step();
+  assert.equal(item.calls.length, 3, 'a background move leaves the grid alone');
+  f.fire('TabPinned', { target: item });
+  f.fire('TabAddedToEssentials', { target: item }); f.step();
+  assert.equal(item.calls.length, 4, 'pin and add for the same move reveal once');
+  item.hasAttribute = () => false;
+  for (const type of ['TabRemovedFromEssentials', 'TabPinned', 'TabUnpinned']) {
+    f.fire(type, { target: item }); f.step();
+  }
+  assert.equal(item.calls.length, 7);
+  item.style = { transform: 'translateY(-472px)' };
+  f.fire('TabUnpinned', { target: item }); f.step(10); f.step(80);
+  assert.equal(item.calls.length, 7, 'ignore the temporary position during a move');
+  item.style.transform = ''; f.step(135);
+  assert.equal(item.calls.length, 8, 'reveal the final position');
+  assert.equal(item.calls.at(-1).behavior, 'smooth');
+  f.window.gReduceMotion = true;
+  item.style.transform = 'translateY(8px)';
+  f.fire('TabPinned', { target: item }); f.step(180); f.step(500);
+  assert.equal(f.frames.size, 0, 'a persistent transform cannot cause an endless loop');
+  assert.equal(item.calls.length, 9);
+  assert.equal(item.calls.at(-1).behavior, 'instant');
+  item.hasAttribute = name => name === 'zen-glance-tab';
+  f.fire('TabPinned', { target: item });
+  item.hasAttribute = () => false; item.style.transform = ''; f.step(520);
+  assert.equal(item.calls.length, 9, 'do not start a competing scroll while expanding a Glance');
+  item.hasAttribute = name => name === 'zen-essential';
+  f.fire('TabSelect'); f.unloads.at(-1)(); f.step();
+  assert.equal(item.calls.length, 9);
+  assert.equal(observers.size + props.size + changes.size + f.listenerCount(), 0);
+});
+
 test('startup repairs a stale button frame only after native restoration completes', async () => {
   const ready = Promise.withResolvers();
   const f = fixture({ startupPromise: ready.promise }); f.load();
@@ -149,7 +228,7 @@ test('startup leaves an already aligned button, including subpixel rounding, alo
 });
 
 test('startup recovery respects preference gates, hidden buttons and keyboard focus', async () => {
-  for (const pref of ['zen.tabs.vertical', 'btrnewtab.sticky', 'zen.view.show-newtab-button-top']) {
+  for (const pref of ['zen.tabs.vertical', 'btrnewtab.sticky', 'zen.tabs.show-newtab-vertical', 'zen.view.show-newtab-button-top']) {
     const f = fixture(); f.prefs.set(pref, false); f.load(); await paintStartup(f);
     assert.deepEqual(f.layoutCalls, []);
   }

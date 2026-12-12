@@ -232,11 +232,27 @@ zen-folder > .tab-group-container {
     background-color: var(--button-background-color-ghost-active);
 }
 
-@media (-moz-pref("btrnewtab.sticky")) {
+@media (-moz-pref("btrnewtab.sticky")) and (-moz-pref("zen.tabs.vertical")) and (-moz-pref("zen.tabs.show-newtab-vertical")) {
     #tabbrowser-tabs {
         --btrnewtab-button-block-margin:
             var(--tab-margin-block, var(--tab-block-margin, 2px));
         --btrnewtab-button-height: var(--tab-min-height, 36px);
+        --btrnewtab-row: calc(var(--btrnewtab-button-height) + 2 * var(--btrnewtab-button-block-margin));
+    }
+
+    /* Zen reserves the full height of Essentials above the workspace. Keep room
+       for the workspace name, a pin, the button and two ordinary tabs.
+       Round down to whole rows of the standard grid plus its edge padding. */
+    #tabbrowser-tabs #zen-essentials .zen-essentials-container:not([hidden="true"]) {
+        --btrnewtab-grid-row: calc(var(--tab-min-height, 36px) + 2 * var(--btrnewtab-button-block-margin) + var(--zen-space-4, 4px));
+        max-height: max(60px, round(down,
+            var(--btrnewtab-list-height, 100vh - 155px) - 5 * var(--btrnewtab-row) - 18px,
+            var(--btrnewtab-grid-row)) + 6px) !important;
+        /* Track window resizing directly. Animating the old limit for another
+           300 ms can cover the button and hide the newly revealed selection. */
+        transition-property: grid-template-columns !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
     }
 
     #zen-tabs-wrapper {

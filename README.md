@@ -1,14 +1,14 @@
 # Even Better New Tab Button
 
 Keeps Zen's New Tab (**+**) button in view while you scroll a long list of tabs, and
-lets you choose how round your tabs and folders are; the button's highlight follows your tabs.
+lets you choose how round your tabs and folders are. The button's highlight follows your tabs.
 
 <p align="center">
   <img src="assets/sticky-demo.gif" width="280" alt="Zen's sidebar with three pinned tabs and a long list of ordinary tabs. The ordinary tabs scroll down and back up while the + button above them stays in place. Then the pointer rests on the + button, which gets a grey highlight, and presses it, which makes it shrink a little.">
 </p>
 <p align="center"><em>The + button stays put while the tabs below it scroll.</em></p>
 
-*Version 1.0.11. A mod for [Zen Browser](https://zen-browser.app/), maintained by
+*Version 1.0.12. A mod for [Zen Browser](https://zen-browser.app/), maintained by
 YiftahCooper as a fork of
 [Better New Tab button](https://github.com/themaster5209/zen-better-new-tab-button)
 by themaster5209, whose look, animations and roundness options it keeps.*
@@ -20,10 +20,14 @@ by themaster5209, whose look, animations and roundness options it keeps.*
 By default, Zen puts the + below your pinned tabs and folders. It usually scrolls
 away with the ordinary tabs. Here’s how the mod changes that layout.
 
-- The + button stays just above your ordinary tabs. Only the ordinary tabs scroll.
+- The + stays just above your ordinary tabs while you scroll through them.
 - Pinned tabs and folders stay above the button. When they get very tall, they
   scroll in their own area, so at least two ordinary tabs stay in view.
+- If your Essentials (favourite sites) would crowd out the tabs, scroll over
+  their icons to see the rest. This also works with the sidebar collapsed.
 - When you change tabs with the keyboard, the list scrolls to show the tab you picked.
+- If you pin the current tab or move it into or out of Essentials, its new
+  position comes into view.
 - If closing a tab brings you back to a folder tab out of sight, the list
   scrolls smoothly to it unless you use Reduced Motion.
 - Zen may reuse a blank tab when you enter an address. If that tab has scrolled
@@ -41,6 +45,7 @@ away with the ordinary tabs. Here’s how the mod changes that layout.
 <p align="center"><em>Left: a tall pinned folder scrolls on its own, and two ordinary tabs stay visible below the + button. Right: the collapsed sidebar.</em></p>
 
 In Zen's settings, turn on **Show the new tab button in the tab list**.
+Turning it off hides the + even when this mod is on.
 Leave **Keep the new tab button above the tabs** on for the layout shown
 above. Turn it off if you prefer the + at the bottom of the sidebar. In that
 position the tab list scrolls above the button.
@@ -92,9 +97,9 @@ follows the tabs in both.*
 
 ### A live preview in the settings
 
-At the top of the mod's settings, a preview copies the + button, the selected tab and
-a folder from your sidebar, at their real size and in your Zen colours. It changes as
-you change a setting, so you can try the choices before closing the window.
+At the top of the mod's settings, a preview shows the + button, a tab and a
+folder if you have one. It uses your sidebar's colours and updates as you
+change a setting. Collapse the sidebar and the preview shows just the icons.
 
 ## Settings
 
@@ -123,8 +128,6 @@ corners instead (see [CHANGELOG.md](CHANGELOG.md)).
   also make ordinary tabs disappear below tall pinned folders. Turn that setting off,
   or use SuperPins 1.7.4 from
   [YiftahCooper/Zen-Themes](https://github.com/YiftahCooper/Zen-Themes/tree/main/SuperPins).
-- **Very short windows with many Essentials** (for example 12 Essentials in a window
-  about 400 pixels tall) can cut off the + button. Not fixed yet.
 - **Without Sine's JavaScript setting**, the corners and highlight still work, but
   keeping the button in view doesn't work properly (tall pinned folders can hide your
   ordinary tabs), so switch it off. The settings preview needs the script too. Older

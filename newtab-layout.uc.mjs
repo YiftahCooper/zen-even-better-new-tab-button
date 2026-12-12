@@ -11,7 +11,8 @@
   try { migrateSettings(globalThis.Services?.prefs); } catch (error) { console.error(error); }
   const key = "__evenBetterNewTabSlotSizing";
   window[key]?.destroy();
-  const query = "(-moz-pref(\"zen.tabs.vertical\")) and (-moz-pref(\"btrnewtab.sticky\")) and (-moz-pref(\"zen.view.show-newtab-button-top\"))";
+  const sticky = '(-moz-pref("zen.tabs.vertical")) and (-moz-pref("btrnewtab.sticky")) and (-moz-pref("zen.tabs.show-newtab-vertical"))';
+  const query = sticky + ' and (-moz-pref("zen.view.show-newtab-button-top"))';
   const style = document.createElementNS('http://www.w3.org/1999/xhtml', 'style');
   style.id = "even-better-new-tab-slot-sizing";
   style.textContent = `@media ${query} {
@@ -19,11 +20,12 @@
     arrowscrollbox.workspace-arrowscrollbox::part(items-wrapper) { min-height: 0 !important; }
   }`;
   document.documentElement.appendChild(style);
-  let release, startupFrame = 0, alive = true;
+  let release, stopEssentials, startupFrame = 0, alive = true;
   const owner = { destroy() {
+    if (!alive) return;
     alive = false;
     cancelAnimationFrame(startupFrame);
-    release?.(); style.remove();
+    stopEssentials?.(); release?.(); style.remove();
     window.removeEventListener('unload', owner.destroy);
     if (window[key] === owner) delete window[key];
   }};
@@ -40,10 +42,74 @@
     ?? window.gZenWorkspaces?.promiseInitialized ?? Promise.resolve();
   ready.then(() => {
     if (!alive) return;
+    stopEssentials = watchEssentials();
     startupFrame = requestAnimationFrame(() => {
       startupFrame = requestAnimationFrame(repairStartupAnchor);
     });
   }, () => {});
+
+  function watchEssentials() {
+    const tabs = document.getElementById('tabbrowser-tabs');
+    if (!tabs || typeof ResizeObserver === 'undefined') return;
+    const enabled = window.matchMedia(sticky);
+    // The same grid can sit above the workspace or in a different containing
+    // block below it (SuperPins). In both cases use the actual tab area.
+    const size = '--btrnewtab-list-height';
+    // Moving an already selected tab between lists does not fire TabSelect.
+    const events = ['TabSelect', 'TabAddedToEssentials', 'TabRemovedFromEssentials', 'TabPinned', 'TabUnpinned'];
+    let frame = 0;
+    function reveal(event) {
+      const tab = gBrowser.selectedTab;
+      const moved = event && event.type !== 'TabSelect';
+      // Expanding a Glance also pins it, before the row has its final height.
+      // Let the folder finish opening and revealing that row itself.
+      if (!enabled.matches || !tab || tab.hasAttribute('zen-glance-tab')) return;
+      if (moved ? event.target !== tab : !tab.hasAttribute('zen-essential')) return;
+      cancelAnimationFrame(frame);
+      let moveStarted;
+      frame = requestAnimationFrame(function afterMove(now) {
+        if (!alive || !enabled.matches || tab !== gBrowser.selectedTab || !tab.isConnected || tab.closing) return;
+        // A pin or unpin can leave a temporary translateY on the tab. Revealing
+        // that position scrolls the list the wrong way. Stop waiting if another
+        // stylesheet or script keeps the transform past Zen's short animation.
+        if (moved && tab.style?.transform?.startsWith('translateY(')) {
+          moveStarted ??= now;
+          if (now - moveStarted < 300) {
+            frame = requestAnimationFrame(afterMove);
+            return;
+          }
+        }
+        if (tab.hasAttribute('zen-essential')) {
+          const grid = tab.closest('.zen-essentials-container:not([hidden="true"])');
+          if (!grid || grid.scrollHeight <= grid.clientHeight) return;
+        } else if (!moved || !tab.getBoundingClientRect().height) return;
+        const animate = moveStarted !== undefined && !window.gReduceMotion;
+        tab.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: animate ? 'smooth' : 'instant'});
+      });
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      if (!alive || !enabled.matches) return;
+      tabs.style.setProperty(size, entry.contentRect.height + 'px');
+      reveal();
+    });
+    function stop() {
+      observer.disconnect();
+      tabs.style.removeProperty(size);
+      cancelAnimationFrame(frame);
+      for (const type of events) window.removeEventListener(type, reveal);
+    }
+    function update() {
+      if (!enabled.matches) return stop();
+      observer.observe(tabs);
+      for (const type of events) window.addEventListener(type, reveal);
+    }
+    update();
+    enabled.addEventListener('change', update);
+    return () => {
+      enabled.removeEventListener('change', update);
+      stop();
+    };
+  }
 
   function repairStartupAnchor() {
     startupFrame = 0;

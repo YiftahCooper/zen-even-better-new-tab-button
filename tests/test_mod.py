@@ -285,7 +285,7 @@ class ExternalButtonCssContractTests(unittest.TestCase):
         )
 
     def test_bottom_workspace_stops_before_the_button_row(self):
-        sticky = self.extension.split('@media (-moz-pref("btrnewtab.sticky")) {', 1)[1]
+        sticky = self.extension.split('@media (-moz-pref("btrnewtab.sticky")) and (-moz-pref("zen.tabs.vertical")) and (-moz-pref("zen.tabs.show-newtab-vertical")) {', 1)[1]
         bottom = sticky.split('@media not (-moz-pref("zen.view.show-newtab-button-top")) {', 1)[1]
         self.assertRegex(bottom, r"#tabbrowser-arrowscrollbox\s*\{\s*position: relative !important;")
         self.assertRegex(bottom, r"#tabbrowser-arrowscrollbox > zen-workspace\s*\{\s*width: 100% !important;")
@@ -576,7 +576,7 @@ class MetadataContractTests(unittest.TestCase):
         self.assertEqual(theme["id"], "7f126d94-71d0-4c21-9de6-64f933edf185")
         self.assertNotEqual(theme["id"], "bada16c1-3b14-483b")
         self.assertEqual(theme["name"], "Even Better New Tab Button")
-        self.assertEqual(theme["version"], "1.0.11")
+        self.assertEqual(theme["version"], "1.0.12")
         self.assertEqual(
             theme["homepage"],
             "https://github.com/YiftahCooper/zen-even-better-new-tab-button",

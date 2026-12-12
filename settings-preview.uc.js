@@ -57,10 +57,10 @@
   const style = el('style');
   style.id = 'ebntb-settings-style';
   style.textContent = `
-    #ebntb-preview { display: grid; gap: 6px; margin: 2px 0 12px; }
+    #ebntb-preview { display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; gap: 6px; margin: 2px 0 12px; }
     #ebntb-preview[hidden] { display: none; }
     #ebntb-preview .ebntb-caption { margin: 0; opacity: .8; }
-    #ebntb-preview .ebntb-sidebar { position: relative; box-sizing: content-box; padding: 6px 4px;
+    #ebntb-preview .ebntb-sidebar { position: relative; box-sizing: content-box; padding: 6px; max-width: calc(100% - 14px);
       border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 8px; overflow: hidden; }
     #ebntb-preview .ebntb-row { position: relative; margin-block: 2px; }
     #ebntb-preview .ebntb-shape { position: absolute; inset-block: 0; box-sizing: border-box; display: flex;
@@ -88,7 +88,7 @@
     const selected = win.gBrowser?.selectedTab?.querySelector('.tab-background');
     const tab = (tabs.includes(selected) && visible(selected)) ? selected : tabs.find(visible);
     const label = [...d.querySelectorAll('zen-workspace[active="true"] zen-folder > .tab-group-label-container')].find(visible);
-    if (!button || !tab) return null;
+    if (!tab) return null;
     // The hover colour of the button, as the stylesheet sets it.
     const probe = d.createElementNS(HTML, 'div');
     probe.style.cssText = 'position:absolute;width:0;height:0;background:var(--toolbarbutton-background-color-hover, var(--toolbarbutton-hover-background))';
@@ -124,12 +124,15 @@
       const range = d.createRange();
       if (text) range.selectNodeContents(text);
       const t = text && range.getBoundingClientRect();
-      folder.indent = t?.width ? t.left - strip.left - folder.left : 10;
+      const rtl = win.getComputedStyle(d.documentElement).direction === 'rtl';
+      const bounds = label.getBoundingClientRect();
+      folder.indent = t?.width ? (rtl ? bounds.right - t.right : t.left - bounds.left) : 10;
       folder.font = text ? win.getComputedStyle(text).font : tabStyle.font;
     }
     return {
       width: strip.width, hover, behind, color: tabStyle.color, font: tabStyle.font,
-      button: box(button), tab: shape, folder,
+      expanded: d.documentElement.getAttribute('zen-sidebar-expanded') === 'true',
+      button: button && box(button), tab: shape, folder,
     };
   }
 
@@ -174,7 +177,8 @@
   function row(sidebar, m, part, className, fill) {
     const r = el('div', 'ebntb-row'), s = el('div', 'ebntb-shape ' + className);
     r.style.height = part.height + 'px';
-    Object.assign(s.style, { left: part.left + 'px', width: part.width + 'px', background: fill }, part.corners);
+    Object.assign(s.style, { left: part.left + 'px', width: part.width + 'px',
+      maxWidth: 'calc(100% + ' + (part.width - m.width) + 'px)', background: fill }, part.corners);
     r.appendChild(s);
     sidebar.appendChild(r);
     return s;
@@ -187,18 +191,23 @@
     preview.hidden = !m;
     if (!m) return;
     const sidebar = preview.querySelector('.ebntb-sidebar');
+    preview.querySelector('.ebntb-caption').textContent = m.button
+      ? 'Preview from your sidebar. The + and folder show their hover colours.'
+      : 'Preview from your sidebar. Turn on “Show the new tab button in the tab list” in Zen to see the +.';
     sidebar.replaceChildren();
     Object.assign(sidebar.style, { width: m.width + 'px', color: m.color, font: m.font }, m.behind);
-    row(sidebar, m, m.button, 'ebntb-plus', m.hover).textContent = '+';
+    if (m.button) row(sidebar, m, m.button, 'ebntb-plus', m.hover).textContent = '+';
     const t = row(sidebar, m, m.tab, '', m.tab.background);
-    t.append(el('span', 'ebntb-icon'), el('span', '', 'Weekly plan'));
-    if (m.folder) {
+    t.append(el('span', 'ebntb-icon'));
+    if (m.expanded) t.append(el('span', '', 'Weekly plan'));
+    else t.style.justifyContent = 'center';
+    if (m.folder && (m.expanded || m.folder.icon)) {
       // The folder's real fill and icon; its name where Zen puts it.
       const f = row(sidebar, m, m.folder, '', 'transparent');
       Object.assign(f.style, m.folder.background ?? {},
-        { paddingInlineStart: Math.max(0, m.folder.indent) + 'px', font: m.folder.font });
+        { paddingInlineStart: Math.max(10, m.folder.indent) + 'px', font: m.folder.font });
       if (m.folder.icon) f.append(m.folder.icon);
-      f.append(el('span', '', 'Reading'));
+      if (m.expanded) f.append(el('span', '', 'Reading'));
     }
   }
 
@@ -230,9 +239,9 @@
     if (preview?.isConnected) return;
     preview = el('div');
     preview.id = 'ebntb-preview';
-    preview.setAttribute('aria-hidden', 'true');
-    preview.append(el('p', 'ebntb-caption', 'Preview from your sidebar, at real size. The + button and a folder show the highlight you see when you point at them.'),
-      el('div', 'ebntb-sidebar'));
+    const sidebar = el('div', 'ebntb-sidebar');
+    sidebar.setAttribute('aria-hidden', 'true');
+    preview.append(el('p', 'ebntb-caption'), sidebar);
     h.prepend(preview);
     schedule();
   }
