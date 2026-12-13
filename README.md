@@ -1,164 +1,141 @@
 # Even Better New Tab Button
 
-Keeps Zen's New Tab (**+**) button in view while you scroll a long list of tabs, and
-lets you choose how round your tabs and folders are. The button's highlight follows your tabs.
+Keep the **+** (New Tab) button in reach as you scroll through a long list
+of tabs in [Zen Browser](https://zen-browser.app/). Put it above the list
+or at the bottom of the sidebar. You can also choose how round the tabs,
+folders and button look.
 
 <p align="center">
-  <img src="assets/sticky-demo.gif" width="280" alt="Zen's sidebar with three pinned tabs and a long list of ordinary tabs. The ordinary tabs scroll down and back up while the + button above them stays in place. Then the pointer rests on the + button, which gets a grey highlight, and presses it, which makes it shrink a little.">
+  <img src="assets/sticky-demo.gif" width="280" alt="The + stays below three pinned tabs while ordinary tabs scroll up and down. The button lights up when the pointer reaches it and shrinks slightly when pressed.">
 </p>
-<p align="center"><em>The + button stays put while the tabs below it scroll.</em></p>
 
-*Version 1.0.15. A mod for [Zen Browser](https://zen-browser.app/), maintained by
-YiftahCooper as a fork of
+*Version 1.0.16. YiftahCooper's fork of
 [Better New Tab button](https://github.com/themaster5209/zen-better-new-tab-button)
-by themaster5209, whose look, animations and roundness options it keeps.*
+by themaster5209.*
 
-## Features
+## Choose where the + goes
 
-### The + button stays in view
+In Zen's own **Layout** settings, turn on **Show the new tab button in the tab
+list**. Turning it off hides the + in either position.
 
-By default, Zen puts the + below your pinned tabs and folders. It usually scrolls
-away with the ordinary tabs. Here’s how the mod changes that layout.
+![Zen's Layout settings with Show the new tab button in the tab list and Keep the new tab button above the tabs both on.](assets/zen-setting-top.png)
 
-- The + stays just above your ordinary tabs while you scroll through them.
-- Pinned tabs and folders stay above the button. When they get very tall, they
-  scroll in their own area, so at least two ordinary tabs stay in view.
-- If your Essentials (favourite sites) would crowd out the tabs, scroll over
-  their icons to see the rest. This also works with the sidebar collapsed.
-- When you change tabs with the keyboard, the list scrolls to show the tab you
-  picked, even inside a closed folder.
-- If you pin the current tab or move it into or out of Essentials, its new
-  position comes into view.
-- If closing a tab brings you back to a pin or folder tab out of sight, the
-  list scrolls smoothly to it unless you use Reduced Motion.
-- Zen may reuse a blank tab when you enter an address. If that tab has scrolled
-  out of sight, the mod brings it back into view.
-- When you drag a tab to the top or bottom edge of the list, the list scrolls.
-  Holding the tab over the + button also scrolls up.
-- It works with the sidebar open or collapsed, and the button works as before:
-  click, tooltip, keyboard focus, and Zen's hover and click colours.
+- Leave **Keep the new tab button above the tabs** on to put the + between
+  your pinned tabs (tabs you keep at the top) and your ordinary tabs.
+- Turn it off to keep the + at the bottom. Even the last tab scrolls clear
+  of the button.
+
+The [mod's own settings](#install) have a separate switch, **Keep the New
+Tab Button in View**. It's on by default. Turn it off to let the + scroll
+with the tabs.
+
+### Paste & Search in Zen 1.26
+
+If you use this shortcut, turn **Keep the New Tab Button in View** off.
+Zen offers Paste & Search only on the scrolling button.
+
+Copy an address or some text, then hold **Ctrl** (**Command** on a Mac)
+over the +. Click to open the address or search for the text. To open an
+ordinary new tab instead, release the key before clicking. The expanded
+sidebar shows a preview of your clipboard. The collapsed sidebar (icons
+only) shows just the clipboard icon.
+
+## Find a tab in a long list
+
+With the + fixed above the ordinary tabs, tall pinned folders scroll in
+their own area. Open a folder with dozens of tabs and there's still room
+for the + and two ordinary tabs below it.
 
 <p align="center">
-  <img src="assets/tall-pinned.png" width="280" alt="An open pinned folder called Reading fills most of the sidebar and has its own scroll bar. Below it are the + button and two ordinary tabs.">
+  <img src="assets/tall-pinned.png" width="280" alt="The Reading folder has its own scroll bar. The + and two ordinary tabs remain visible below it.">
   &nbsp;&nbsp;
-  <img src="assets/collapsed-sidebar.png" width="60" alt="The collapsed Zen sidebar: three pinned tab icons, a line, the + button, then a column of ordinary tab icons">
+  <img src="assets/collapsed-sidebar.png" width="60" alt="In the collapsed sidebar the + still separates pinned tabs from ordinary tabs.">
 </p>
-<p align="center"><em>Left: a tall pinned folder scrolls on its own, and two ordinary tabs stay visible below the + button. Right: the collapsed sidebar.</em></p>
 
-In Zen's settings, turn on **Show the new tab button in the tab list**.
-Turning it off hides the + even when this mod is on.
-Leave **Keep the new tab button above the tabs** on for the layout shown
-above. Turn it off if you prefer the + at the bottom of the sidebar. In that
-position the tab list scrolls above the button.
+- Switch tabs with **Ctrl+Tab** and the list reveals the selected tab, even
+  inside a closed folder. Close a tab and the list scrolls back to the pin
+  or folder tab you return to.
+- If Zen reuses a blank tab when you type an address, the list brings that
+  tab back into view.
+- Drag a tab to the top or bottom edge of the list to scroll. Hold it over
+  the + to scroll up.
 
-![Zen's settings with "Keep the new tab button above the tabs" turned on](assets/zen-setting-top.png)
+With the + fixed in either position, you can scroll over Essentials (Zen's
+grid of favourite sites) when they fill a short window. This works with the
+sidebar collapsed too. If you pin or unpin the current tab or move it into
+or out of Essentials, its new position comes into view.
 
-To let the button scroll with the tabs again, turn off **Keep the New Tab Button
-in View** in the mod settings.
+To hide the line and **Clear** button, open **Divider and Clear** in
+[SuperPins](https://github.com/YiftahCooper/Zen-Themes/tree/main/SuperPins#hide-the-clear-button).
+Set **Show Divider Above Unpinned Tabs** to **Never** and leave **Show It at
+the Bottom Instead** off. To keep the line and hide just the button, turn
+off **Show Clear on the Divider** instead.
 
-### The button's highlight
+## Change the button's highlight
 
-The grey shape behind the + when you point at it. Its corners are always the same as
-your tabs' corners, so when you make your tabs rounder or squarer with **Tab Corners**,
-the highlight follows. There is nothing else to set.
+Point at the + to see its highlight. **New Tab Button Highlight** sets
+the width. **Wide** (the default) extends a little beyond the tabs.
+**As Wide as Tabs** lines up with the tab highlights.
 
-**New Tab Button Highlight** picks its width while the button is kept in view:
+![Wide on the left extends past the tabs. As Wide as Tabs on the right lines up with them.](assets/hover-highlight.png)
 
-- **Wide** (the default): reaches a little further out than the tab highlights.
-- **As Wide as Tabs:** lines up exactly with the tab highlights below it.
+If the + scrolls with the tabs, it keeps Zen's width and this setting hides.
+In both layouts the corners follow **Tab Corners**.
 
-With **Keep the New Tab Button in View** off, the button keeps Zen's own width, so
-this setting is hidden; the corners still follow your tabs.
+Press the + and it shrinks slightly. The whole row stays clickable, including
+both ends. **Turn the Plus When Clicked** is on by default and turns the +
+a quarter turn while you hold it down. Reduced Motion turns off both effects
+and makes the return to a distant tab immediate.
 
-![Two copies of the same sidebar with the pointer on the + button. Left: Wide, a grey highlight that reaches further out than the tabs below it. Right: As Wide as Tabs, a highlight exactly as wide as the tab highlights below it. Both have the same rounded corners as the tabs.](assets/hover-highlight.png)
+## Round the tabs and folders
 
-*Left: **Wide**. Right: **As Wide as Tabs**.*
+**Tab Corners** and **Folder Corners** both start at **Zen's Default**.
+Set them separately to **Square**, **Slightly Rounded (4 px)**, **Rounded
+(8 px)**, **Fully Rounded** (round ends) or **Custom Size**.
 
-The + and its highlight shrink a little when you press the button. The whole
-button stays clickable, right up to its edges. **Turn the Plus When Clicked**
-(on by default) also turns the + a quarter turn. Reduced Motion turns off
-both effects. The button shows only the +, without the words "New Tab".
+![Square tabs and a square highlight on the left. Fully Rounded tabs and a matching highlight on the right.](assets/roundness.png)
 
-### Tab and folder corners
+With **Custom Size**, enter a value such as `6px` in **Tab Corner Size** or
+**Folder Corner Size**. Both start at `8px`. Percentages and very large sizes
+can give the + a slightly different curve because its highlight and the
+tabs differ in size.
 
-**Tab Corners** and **Folder Corners** choose how round your tabs and folder rows are:
-**Zen's Default**, **Square**, **Slightly Rounded (4 px)**, **Rounded (8 px)**,
-**Fully Rounded** (round ends) or **Custom Size**, which shows a box for any size
-(for example `6px`). The + button's highlight uses the same corner setting as your
-tabs. With a size in % (such as `40%`), or a size larger than a shape allows, its
-curve can differ slightly from the tabs', because the highlight and the tabs differ a
-little in size.
-Essentials (Zen's grid of favourite sites at the top) keep Zen's look. Any choice but Zen's default for folders also moves the folder icon and name
-slightly inwards.
+Changing folder corners from Zen's default also moves the folder icon and
+name slightly inward. Essentials keep Zen's own shape.
 
-![Two copies of the same sidebar, with the pointer on the + button. Left: Tab Corners set to Square, so the selected tab and the + highlight both have square corners. Right: Tab Corners set to Fully Rounded, so both have round ends.](assets/roundness.png)
+### Preview your choices
 
-*Left: **Tab Corners** set to **Square**. Right: **Fully Rounded**. The + highlight
-follows the tabs in both.*
+The preview in the settings uses your sidebar colours. It updates as you
+make changes and shows the +, a tab and a folder if you have one. Collapse
+the sidebar to see the same preview with icons only.
 
-### A live preview in the settings
+![Settings with a live sidebar preview above the button, highlight, animation and corner choices.](assets/mod-settings.png)
 
-At the top of the mod's settings, a preview shows the + button, a tab and a
-folder if you have one. It uses your sidebar's colours and updates as you
-change a setting. Collapse the sidebar and the preview shows just the icons.
+## Compatibility and upgrades
 
-## Settings
+- If a tall folder hides your ordinary tabs with **SuperPins 1.7.2**, turn
+  off its **Keep pinned tabs at the top when scrolling** option or use
+  [SuperPins 1.7.4 or later](https://github.com/YiftahCooper/Zen-Themes/tree/main/SuperPins).
+- The mod uses JavaScript to keep the button and long lists in view and draw
+  the preview. It makes no network requests. If you disable scripts in Sine,
+  turn off **Keep the New Tab Button in View** so tall folders can't hide
+  your tabs. Corners and highlights still work.
+- The mod carries over older corner and width choices when its script runs.
+  Since 1.0.9 the highlight always uses the tabs' corners. If you use 1.0.7's
+  Zen-style highlight with scripts off and **Wide** has no effect, set
+  `btrnewtab.zen-hover` to `false` in `about:config`.
 
-![The mod's settings: a preview of the + button, a tab and a folder; then the New Tab Button group with Keep the New Tab Button in View (ticked), New Tab Button Highlight (Wide (Default)) and Turn the Plus When Clicked (ticked); then the Tabs and Folders group with Tab Corners and Folder Corners, both on Zen's Default.](assets/mod-settings.png)
+Tested with Sine in fresh Linux profiles on Zen 1.26b, including short windows,
+both button positions, a collapsed sidebar and switching back to tabs in
+closed folders with SuperPins and Better Zen Folders installed.
 
-| Setting | Default | What it does |
-| --- | --- | --- |
-| *New Tab Button* | | |
-| Keep the New Tab Button in View | On | Keeps the + in view above or below the tabs. [More](#the--button-stays-in-view) |
-| New Tab Button Highlight | Wide | Wide or As Wide as Tabs. Its corners follow Tab Corners. Shown while the button is kept in view. [More](#the-buttons-highlight) |
-| Turn the Plus When Clicked | On | The + turns a quarter turn while you hold the button down. |
-| *Tabs and Folders* | | |
-| Tab Corners | Zen's Default | How round tabs and the + highlight are. [More](#tab-and-folder-corners) |
-| Tab Corner Size | 8px | Shown for Custom Size. |
-| Folder Corners | Zen's Default | How round folder rows are. |
-| Folder Corner Size | 8px | Shown for Custom Size. |
-
-If you set custom roundness in version 1.0.7 or earlier, the mod moves it to these
-choices the first time it starts. Since 1.0.9 the + highlight's corners follow your
-tabs, so if you had given the button corners of its own, it now takes your tabs'
-corners instead (see [CHANGELOG.md](CHANGELOG.md)).
-
-## Limits and problems
-
-- **Paste & Search.** In Zen 1.26, turn off **Keep the New Tab Button in View**
-  to use this shortcut. Hold Ctrl (Command on Mac) over the scrolling + to
-  preview the clipboard, then click to open an address or search. Release the
-  key for a normal new tab. The fixed + has no Paste & Search shortcut.
-
-- **SuperPins 1.7.2.** Its setting **Keep pinned tabs at the top when scrolling** can
-  also make ordinary tabs disappear below tall pinned folders. Turn that setting off,
-  or use SuperPins 1.7.4 or later from
-  [YiftahCooper/Zen-Themes](https://github.com/YiftahCooper/Zen-Themes/tree/main/SuperPins).
-- **Without Sine's JavaScript setting**, the corners and highlight still work, but
-  keeping the button in view doesn't work properly (tall pinned folders can hide your
-  ordinary tabs), so switch it off. The settings preview needs the script too. Older
-  settings are then not moved, but they keep their look: the highlight keeps its
-  width, and its corners follow the tabs. One exception: if 1.0.7's Zen-style
-  highlight is still switched on there and you later chose **Wide**, the highlight
-  stays as wide as the tabs; set `btrnewtab.zen-hover` to `false` in `about:config` to
-  fix it. The script helps the tab areas scroll, fixes the
-  button's position after Zen starts and draws the preview; it does not create or
-  move tabs or connect to the internet.
-- Tested on Zen 1.26b (December 2026) in fresh Linux profiles. Version 1.0.7 was
-  also checked next to Better Zen Folders, Zen Icons and the Glance mods from
-  [Zen-Mods](https://github.com/YiftahCooper/Zen-Mods), with the sidebar on the left
-  and right, open and collapsed, light and dark, compact mode and a restart. Zen has
-  no official way for mods to change its sidebar, so a Zen update can break this mod.
-
-Version history is in [CHANGELOG.md](CHANGELOG.md), test records in
-[VERIFICATION.md](VERIFICATION.md), and how the mod works in
-[DEVELOPMENT.md](DEVELOPMENT.md).
+[Version history](CHANGELOG.md) · [Test results](VERIFICATION.md) · [Development notes](DEVELOPMENT.md)
 
 ## Credits and licence
 
 A fork of
 [Better New Tab button](https://github.com/themaster5209/zen-better-new-tab-button)
-by **themaster5209** (Discord: `themaster_5209_`). Their stylesheet is kept here
+by **themaster5209** (`themaster_5209_` on Discord). Their stylesheet is kept here
 unchanged. Thanks also to [CosmoCreeper](https://github.com/CosmoCreeper), who helped
 develop the original, which has a
 [thread in the Zen Discord server](https://discord.com/channels/1088172780480114748/1404796233591296081).
@@ -173,8 +150,12 @@ own work is under the [Mozilla Public License 2.0](LICENSE).
 
 ## Install
 
-In [Sine](https://github.com/CosmoCreeper/Sine), turn on **Enable installing JS from
-unofficial sources** (it applies to every mod you install from a GitHub link), install
-from `https://github.com/YiftahCooper/zen-even-better-new-tab-button` and restart Zen.
-The settings are behind the gear on the mod's card in Sine Mods; see
-[Zen-Mods: Installation](https://github.com/YiftahCooper/Zen-Mods#installation) for more.
+Use the [Zen Mods installation guide](https://github.com/YiftahCooper/Zen-Mods#installation)
+with **Enable installing JS from unofficial sources** turned on in Sine.
+
+```text
+https://github.com/YiftahCooper/zen-even-better-new-tab-button
+```
+
+For settings, open **Settings → More settings → Sine Mods** and click the
+gear on the mod's card.

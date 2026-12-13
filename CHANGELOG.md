@@ -4,6 +4,12 @@ Newest first. Test details for each version are in
 [VERIFICATION.md](VERIFICATION.md). The notes for 1.0.4 to 1.0.6 were moved here
 unchanged from the README in December 2026.
 
+## 1.0.16 (2026-12-13)
+
+- The settings window is narrower. It groups button and corner settings
+  under clearer headings and stacks controls below their names when space
+  is tight. The first switch explains how to get Paste & Search back.
+
 ## 1.0.15 (2026-12-13)
 
 - Ctrl+Tab brings the selected tab into view even in a closed parent folder.

@@ -542,6 +542,10 @@ OPEN_SETTINGS = r"""
 # "selected tab" in the sidebar is then the settings tab itself. Prints PASS or FAIL.
 PREVIEW = r"""
   const P = Services.prefs, doc = T.sdoc, out = [];
+  const dialog = T.sdialog;
+  out.push(['settings fit without sideways scrolling', dialog.clientWidth > 0
+    && dialog.getBoundingClientRect().width <= 640 && dialog.scrollWidth <= dialog.clientWidth,
+    dialog.getBoundingClientRect().width, dialog.scrollWidth]);
   const rel = (e, base) => { const r = e.getBoundingClientRect(), b = base.getBoundingClientRect();
     return [Math.round(r.left - b.left), Math.round(r.width), Math.round(r.height)]; };
   const strip = document.getElementById('tabbrowser-tabs');

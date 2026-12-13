@@ -6,13 +6,13 @@
   {
     "type": "checkbox",
     "property": "btrnewtab.sticky",
-    "label": "Keep the New Tab Button in View\nThe + button stays in view above or below the tabs, following your Zen setting. Turn this off to let it scroll with the tabs.",
+    "label": "Keep the New Tab Button in View\nTurn off to scroll with the tabs and use Zen's Paste & Search.",
     "defaultValue": true
   },
   {
     "type": "dropdown",
     "property": "btrnewtab.highlight",
-    "label": "New Tab Button Highlight\nThe grey shape behind the + when you point at it. Its corners always match your tabs (Tab Corners, below).",
+    "label": "New Tab Button Highlight\nWidth of the shading when you point at the +.",
     "placeholder": false,
     "defaultValue": "wide",
     "options": [
@@ -26,7 +26,7 @@
   {
     "type": "checkbox",
     "property": "btrnewtab.plusanim",
-    "label": "Turn the Plus When Clicked\nThe + turns a quarter turn while you hold the button down.",
+    "label": "Turn the Plus When Clicked\nThe + turns a quarter turn while you press it.",
     "defaultValue": true
   },
   {
@@ -36,7 +36,7 @@
   {
     "type": "dropdown",
     "property": "btrtabs.corners",
-    "label": "Tab Corners\nHow round tabs are. The + button's highlight follows. Essentials keep Zen's look.",
+    "label": "Tab Corners\nAlso shapes the + highlight. Essentials keep Zen's look.",
     "placeholder": false,
     "defaultValue": "zen",
     "options": [
@@ -61,7 +61,7 @@
   {
     "type": "dropdown",
     "property": "btrfolders.corners",
-    "label": "Folder Corners\nHow round folder rows are. Any choice but Zen's default also moves the folder icon and name slightly inwards.",
+    "label": "Folder Corners\nChanging the corners also moves the icon and name slightly inward.",
     "placeholder": false,
     "defaultValue": "zen",
     "options": [

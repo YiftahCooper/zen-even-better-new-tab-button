@@ -57,6 +57,25 @@
   const style = el('style');
   style.id = 'ebntb-settings-style';
   style.textContent = `
+    [mod-id="${MOD}"] .sineItemPreferenceDialog {
+      width: min(640px, calc(100vw - 32px)) !important; min-width: 0 !important;
+      max-height: calc(100vh - 32px) !important; overflow-y: auto;
+    }
+    [mod-id="${MOD}"] .sineItemPreferenceDialogContent {
+      width: 100%; min-width: 0; max-width: none;
+      > * { box-sizing: border-box; min-width: 0; }
+      > hbox { margin-block: 8px; }
+      .sineItemPreferenceLabel { min-width: 0; overflow-wrap: anywhere; }
+      .sineItemPreferenceLabel::first-line { font-weight: 600; }
+      menulist, input { flex: none; width: 220px; max-width: 100%; margin-inline: 0; }
+      vbox:has(hr) { border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); padding: 10px 0 0; margin-top: 14px; }
+      vbox > hr { display: none; }
+      .separator-label { position: static; transform: none; margin: 0; padding: 0; background: none; color: inherit; font-weight: 600; }
+      @media (max-width: 520px) {
+        > hbox:not(.sineItemPreferenceCheckbox) { flex-direction: column; align-items: stretch; gap: 4px; }
+        menulist, input { width: 100%; }
+      }
+    }
     #ebntb-preview { display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; gap: 6px; margin: 2px 0 12px; }
     #ebntb-preview[hidden] { display: none; }
     #ebntb-preview .ebntb-caption { margin: 0; opacity: .8; }
@@ -192,7 +211,7 @@
     if (!m) return;
     const sidebar = preview.querySelector('.ebntb-sidebar');
     preview.querySelector('.ebntb-caption').textContent = m.button
-      ? 'Preview from your sidebar. The + and folder show their hover colours.'
+      ? 'Preview from your sidebar. Zen controls whether the + sits above or below the tabs.'
       : 'Preview from your sidebar. Turn on “Show the new tab button in the tab list” in Zen to see the +.';
     sidebar.replaceChildren();
     Object.assign(sidebar.style, { width: m.width + 'px', color: m.color, font: m.font }, m.behind);

@@ -1,5 +1,14 @@
 # Verification record
 
+## Version 1.0.16 (13 December 2026)
+
+In fresh Linux Zen 1.26b profiles with Sine, the settings window shrank
+from 948 to 640 CSS pixels on a wide display. At 760 × 570 with the
+sidebar expanded, selecting Slightly Rounded for tabs and Custom Size for
+folders left the size box accessible, including at 200% page zoom.
+Run `tools/readme_screenshots.py mod-settings preview` to regenerate the
+picture and compare the preview with the sidebar in both colour schemes.
+
 ## Version 1.0.15 (13 December 2026)
 
 In disposable Linux Zen 1.26b, select a tab in a short folder, then a tab at the
