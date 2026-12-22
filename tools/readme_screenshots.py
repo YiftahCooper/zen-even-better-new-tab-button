@@ -725,11 +725,12 @@ def short_sidebar(s, js, full):
                 }
                 const moved = gBrowser.selectedTab;
                 gZenPinnedTabManager.removeEssentials(moved);
-                await sleep(550);
+                // Zen 1.27 animates the unpinning before the list scrolls.
+                await T.until(() => T.hit(moved), 2000); await sleep(200);
                 checks.push(!moved.pinned && gBrowser.selectedTab === moved && T.hit(moved));
                 T.essentials.at(-1).parentElement.scrollTop = 0;
                 gZenPinnedTabManager.addToEssentials(moved);
-                await sleep(550);
+                await T.until(() => T.hit(moved), 2000); await sleep(200);
                 checks.push(moved.hasAttribute('zen-essential') && gBrowser.selectedTab === moved && T.hit(moved));
                 gBrowser.selectedTab = T.tabs[3];
                 gBrowser.selectedBrowser.focus();
