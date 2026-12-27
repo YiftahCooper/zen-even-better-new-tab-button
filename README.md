@@ -128,7 +128,7 @@ the sidebar to see the same preview with icons only.
 Tested with Sine in fresh Linux profiles on Zen 1.26b, including short windows,
 both button positions, a collapsed sidebar and switching back to tabs in
 closed folders with SuperPins and Better Zen Folders installed. The main checks were
-repeated on Zen 1.27.1b.
+repeated on Zen 1.28b.
 
 [Version history](CHANGELOG.md) · [Test results](VERIFICATION.md) · [Development notes](DEVELOPMENT.md)
 

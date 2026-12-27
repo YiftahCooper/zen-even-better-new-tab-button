@@ -1,5 +1,14 @@
 # Verification record
 
+## Zen 1.28b check (27 December 2026)
+
+The main checks passed for 1.0.16 in fresh Linux Zen 1.28b profiles. `short-sidebar`
+did not: it failed in two of three runs on 1.28b, and in both runs on 1.27.1b, always in
+`short-expanded-bottom`. In a window 505 pixels high with the button at the bottom, a
+selected tab taken out of Essentials stayed outside the visible list. It passed on 1.26b.
+Not fixed: the tab is selected and only needs a scroll to appear. Start with `reveal()`
+in `newtab-layout.uc.mjs` and Zen 1.27's unpinning animation.
+
 ## Version 1.0.16 (13 December 2026)
 
 In fresh Linux Zen 1.26b profiles with Sine, the settings window shrank
