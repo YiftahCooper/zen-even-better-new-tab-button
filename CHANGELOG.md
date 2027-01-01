@@ -1,8 +1,6 @@
 # Changelog
 
-Newest first. Test details for each version are in
-[VERIFICATION.md](VERIFICATION.md). The notes for 1.0.4 to 1.0.6 were moved here
-unchanged from the README in December 2026.
+Newest first.
 
 ## 1.0.16 (2026-12-13)
 

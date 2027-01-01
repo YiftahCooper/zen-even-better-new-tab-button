@@ -21,8 +21,8 @@ Covered by LICENSE (MPL-2.0, this fork's work):
 - userChrome.css: from that line to the end of the file
 - preferences.json: everything not listed above
 - newtab-layout.uc.mjs and settings-preview.uc.js
-- assets/, docs/, tests/ and tools/
-- CHANGELOG.md, DEVELOPMENT.md, VERIFICATION.md and NOTICE
+- assets/, tests/ and tools/
+- CHANGELOG.md and NOTICE
 - this fork's additions to theme.json and README.md
 
 Mixed files (userChrome.css, preferences.json, theme.json, README.md) carry no

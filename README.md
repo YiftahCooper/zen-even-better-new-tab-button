@@ -130,7 +130,7 @@ both button positions, a collapsed sidebar and switching back to tabs in
 closed folders with SuperPins and Better Zen Folders installed. The main checks were
 repeated on Zen 1.28b.
 
-[Version history](CHANGELOG.md) · [Test results](VERIFICATION.md) · [Development notes](DEVELOPMENT.md)
+[Version history](CHANGELOG.md)
 
 ## Credits and licence
 
